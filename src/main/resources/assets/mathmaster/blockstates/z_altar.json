@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "facing=north,part=lower_left": {
+      "model": "mathmaster:block/z_altar_lower_left",
+      "y": 0
+    },
+    "facing=east,part=lower_left": {
+      "model": "mathmaster:block/z_altar_lower_left",
+      "y": 90
+    },
+    "facing=south,part=lower_left": {
+      "model": "mathmaster:block/z_altar_lower_left",
+      "y": 180
+    },
+    "facing=west,part=lower_left": {
+      "model": "mathmaster:block/z_altar_lower_left",
+      "y": 270
+    },
+    "facing=north,part=lower_right": {
+      "model": "mathmaster:block/z_altar_lower_right",
+      "y": 0
+    },
+    "facing=east,part=lower_right": {
+      "model": "mathmaster:block/z_altar_lower_right",
+      "y": 90
+    },
+    "facing=south,part=lower_right": {
+      "model": "mathmaster:block/z_altar_lower_right",
+      "y": 180
+    },
+    "facing=west,part=lower_right": {
+      "model": "mathmaster:block/z_altar_lower_right",
+      "y": 270
+    },
+    "facing=north,part=upper_left": {
+      "model": "mathmaster:block/z_altar_upper_left",
+      "y": 0
+    },
+    "facing=east,part=upper_left": {
+      "model": "mathmaster:block/z_altar_upper_left",
+      "y": 90
+    },
+    "facing=south,part=upper_left": {
+      "model": "mathmaster:block/z_altar_upper_left",
+      "y": 180
+    },
+    "facing=west,part=upper_left": {
+      "model": "mathmaster:block/z_altar_upper_left",
+      "y": 270
+    },
+    "facing=north,part=upper_right": {
+      "model": "mathmaster:block/z_altar_upper_right",
+      "y": 0
+    },
+    "facing=east,part=upper_right": {
+      "model": "mathmaster:block/z_altar_upper_right",
+      "y": 90
+    },
+    "facing=south,part=upper_right": {
+      "model": "mathmaster:block/z_altar_upper_right",
+      "y": 180
+    },
+    "facing=west,part=upper_right": {
+      "model": "mathmaster:block/z_altar_upper_right",
+      "y": 270
+    }
+  }
+}

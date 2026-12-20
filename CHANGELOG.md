@@ -1,5 +1,73 @@
 # MathMaster 更新日志
 
+## 1.3.2 — 2026-11-17
+
+### 中文
+
+- 新增末地结构「数蚀浮岛」和「数学殿堂」。殿堂宝箱有机会开出三级或四级空白研读笔记。
+- 新增「芝诺之梦」。用梦境陀螺入梦，挑战五波战斗和黑雾跑酷，通关可获得悖论徽记。
+- 新增双阶段 Boss「数字 4」和三种分身。与王座上的 4 对话并提交悖论徽记即可开战。
+- 击败 4 并吸收她的力量，可将污染上限从 100 提升到 150，并开启数字维度传送门。数字维度仍在制作中。
+
+### English
+
+- Added two End structures, Digitally Corrupted Sky Islands and Mathematics Halls. Hall chests can contain blank level 3 or 4 Study Notes.
+- Enter Zeno’s Dream with the Dream Top, clear five waves of enemies, and outrun the black fog to earn a Paradox Emblem.
+- Added Digit 4, a two-phase boss, and three types of clones. Speak to her at the throne and hand over a Paradox Emblem to start the fight.
+- Defeat Digit 4 and absorb her power to raise your pollution cap from 100 to 150 and open the Digital Dimension portal. The dimension is still in development.
+
+## 1.3.1 — 2026-10-26
+
+### 中文
+
+本次更新加入下界Boss挑战、素锭武器与代数饰品，并完善Boss战利品和多人战斗规则。
+
+#### 下界探索与代数受刑者
+
+- 新增三阶段飞行Boss“代数受刑者”，默认300点生命、30点护甲，生命低于2/3、1/3时转阶段；出场与转阶段吼叫期间减伤80%。
+- 实现召唤骷髅恶魔、递减概率的连发冲撞、喷射火球、环身火球与第三阶段“刑满”，加入连发冲撞及刑满后的休息、专属血条、技能音效和三阶段BGM。
+- 新增下界自然场地“代数刑场”，允许陆地与岩浆海生成，保留原场地布局、Z祭坛、固定骷髅恶魔守卫和牢笼中的少女。
+- 新增可合成的四格Z祭坛，硬度与挖掘等级同黑曜石。仅在下界右键启动，红色射线增强3秒后消耗整座祭坛并召唤Boss。
+- 新增细手臂玩家模型NPC“被关住的少女”，采用原创粉色皮肤，20生命、无护甲，仅注视玩家；右键聊天“Please 救救 me”。服务端永久记录玩家是否击杀过她，当前仅保存记录。
+- 重做下界未完成传送门战利品：16项、总权重192、每箱抽取6～8次，包括黄金、石英、远古残骸、下界合金锭及灵虚材料和随机附魔装备。
+
+#### 素锭武器与代数之环
+
+- 新增“反证之盾”：仅副手生效，近战有效命中按有效智识积攒充能，满300后举盾开启1秒防御并对合规正面攻击反伤；成功反击冷却5秒，空放返还一半充能，耐久168。加入充能外观和专属清脆反击短音。
+- 新增“素数手枪”：右键以至少1秒间隔计数，在累计素数节点左键射击并延续连段。每轮首次有效计数消耗1个素数核心，白色素弹射程12格；伤害为有效IQ/10＋2×累计数的2/3次方，封顶100，超限后过热10秒。
+- 手枪失误触发5秒原版物品冷却遮罩，加入成功计数音、失败音、计数抬枪/侧饰闪光和开火后坐反馈，不显示计数或开火资格。
+- 新增“代数之环”：受到其他实体的实际伤害后有10%概率数字化10秒，期间免受数字9、8、7及其已发出攻击的伤害；结束时按触发维度增加主世界1、下界2、末地3、其他维度0污染。
+- 佩戴代数之环时，算术、数论、逻辑、几何类主动公理冷却减少20%，每次成功使用额外增加1污染。
+
+#### 战利品、战斗与兼容
+
+- NeoForge最低支持版本为21.1.248，并按21.1.248构建。
+
+- 代数受刑者固定掉落1个代数集合：开启获得6～8素锭、1～2灵虚块、8～16钻石、0～2下界合金锭及1枚代数之环，独立5%概率额外获得1个素块。
+- 几何持有者改为固定掉落1个几何集合：开启获得2～3素锭、3～8素粒、3～9钻石，50%概率获得棱镜；每位玩家按两次开启一组保底。
+- 所有集合及空集防火、防熔岩烧毁，并沿用下界合金物品的熔岩漂浮行为。
+- 两位Boss交战后脱战保留，约1分钟后按每秒最大生命1%恢复，阶段不回退；每招随机选择合规玩家，多人不缩放基础属性，晚追踪者同步阶段、血条和BGM。
+- 所有MathMaster饰品同种限佩戴一件；旧重复件完整返还，满背包时持久暂存。完善公理匣主动/被动分栏与旧笔记兼容。
+- 保持已有注册ID、NBT、网络编码和旧存档兼容。新增结构只在新区域生成；未开启遗迹箱使用新表，已开启箱子不重新抽奖。
+
+Curios仍为客户端和服务端必需前置，其他联动保持可选。未新增末地流程、少女解救剧情或击杀记录的后续机制。
+
+### English
+
+- Added Algebra Condemned, a three-phase flying boss with 300 health, 30 armor, demon summons, chained charges, fireballs, orbiting fireballs, Sentence Served, recovery windows, a dedicated boss bar, sounds, and phase music. Entrance and phase roars reduce incoming damage by 80%.
+- Added the naturally generated Substitution Scaffold in the Nether, including lava-sea locations, its original Z Altar, one persistent Skeleton Demon guard, and the Captive Girl. The craftable Z Altar summons the boss after a three-second ritual and is consumed on success. Its mining hardness and required tool tier match obsidian.
+- Added the Captive Girl with an original pink slim-player skin, 20 health, no armor, player-looking behavior, and the exact help message “Please 救救 me”. Player kill history is saved for future mechanics.
+- Added Refutation Shield and Prime Pistol. The off-hand shield charges through melee hits and grants a one-second defense with one eligible frontal reflection. The pistol uses timed prime-sequence inputs, one Prime Core per sequence, 12-block projectiles, five-second failure cooldowns, ten-second overheating, and brief visual/audio feedback without revealing firing eligibility.
+- Added Algebra Ring, granting ten-second Digitization with a 10% chance after actual damage from another entity. It prevents attacks attributed to Numbers 9, 8, and 7, charges dimension-based pollution afterward, and reduces four categories of active axiom cooldowns by 20% at one additional pollution per successful use.
+- Added Algebra Sets and Geometry Sets as fixed boss drops. Algebra Sets guarantee an Algebra Ring; Geometry Sets guarantee a Geometric Prism within each pair of openings per player. All sets, including Empty Sets, resist fire and lava and use vanilla lava buoyancy.
+- Reworked Nether gateway loot into 16 weighted entries with 6–8 draws, including gold, Ancient Debris, Netherite Ingots, Lingxu materials, and randomly enchanted equipment. Overworld gateway loot remains independent.
+- Added shared boss disengagement healing, per-attack multiplayer target selection, and late-tracking phase/music synchronization. Limited identical MathMaster accessories to one equipped copy, safely returning legacy duplicates. Preserved existing IDs, save data, and network encoding.
+
+The minimum supported NeoForge version is 21.1.248, matching the build target. Curios remains required on both sides; other integrations remain optional. New structures require newly generated terrain, and opened chests are not rerolled.
+
+发布产物 / Release artifact: `build/libs/mathmaster-1.3.1-neoforge-21.1.248.jar`
+SHA-256: `B93B5EAD9BDFBD5E939A31EE2E6F631988473934E1076FBD425FB19B30CB1E77`
+
 ## 1.3.0 — 2026-10-06
 
 ### 中文
@@ -51,7 +119,7 @@
 - 优化洞悉界面的状态更新，简化公理物品说明和JEI描述；加入Jade信息框对Boss血条的避让。
 - 更新玩法文档与主世界流程说明。
 
-Curios仍为客户端和服务端必需前置；Jade、JEI、MadnessCore、MCphone和Touhou Little Maid仍为可选联动。保持旧存档兼容。新增自然生成结构需要探索新区域。
+Curios仍为客户端和服务端必需前置；Jade、JEI、MCphone和Touhou Little Maid仍为可选联动。保持旧存档兼容。新增自然生成结构需要探索新区域。
 
 ### English
 
@@ -64,7 +132,7 @@ Curios仍为客户端和服务端必需前置；Jade、JEI、MadnessCore、MCpho
 - Added Digitally Polluted Water, configurable dimension-based environmental pollution tiers, and a full Lingxu armor set bonus that lowers environmental pollution tiers. Numbers 6–9 can inflict pollution on attack. Increased each Lingxu tool's base attack damage to its Netherite counterpart plus two and extended Peano's number conversion from 7 to 8.
 - Fixed boss attacks stalling when vertical movement is blocked, improved pursuit and movement between casts, and fixed lethal full pollution being lost during Return's dimension travel. Improved state-based insight UI updates, shortened axiom and JEI descriptions, and revised the 1.3.0 gameplay documentation.
 
-Curios remains required on both sides. Jade, JEI, MadnessCore, MCphone, and Touhou Little Maid remain optional. Existing registry IDs, network encoding, and save compatibility are preserved.
+Curios remains required on both sides. Jade, JEI, MCphone, and Touhou Little Maid remain optional. Existing registry IDs, network encoding, and save compatibility are preserved.
 
 发布产物 / Release artifact: `build/libs/mathmaster-1.3.0.jar`
 SHA-256: `0C13DE43F772A25363CF51B3A0365C8346DB90F978DC8169E87A0BF9D79BDA24`
@@ -83,7 +151,7 @@ SHA-256: `0C13DE43F772A25363CF51B3A0365C8346DB90F978DC8169E87A0BF9D79BDA24`
 - 创造栏中的数字生物刷怪蛋按5、6、7、8、9排列。
 - 修复玩家清醒时污染每分钟意外降低10点：主世界日常自然净化恢复为每分钟1点，成功睡过夜跳过的时间仍按每分钟10点净化。
 
-Curios仍为双端必需前置；Jade、JEI、MadnessCore、MCphone和Touhou Little Maid仍为可选联动。
+Curios仍为双端必需前置；Jade、JEI、MCphone和Touhou Little Maid仍为可选联动。
 
 ### English
 
@@ -97,7 +165,7 @@ Curios仍为双端必需前置；Jade、JEI、MadnessCore、MCphone和Touhou Lit
 - Ordered number-creature spawn eggs as 5, 6, 7, 8, 9 in the creative tab.
 - Fixed pollution unexpectedly dropping by 10 every minute while awake. Normal Overworld purification is restored to 1 point per minute; time skipped by successful sleep still purifies 10 points per minute.
 
-Curios remains required on both sides. Jade, JEI, MadnessCore, MCphone, and Touhou Little Maid remain optional.
+Curios remains required on both sides. Jade, JEI, MCphone, and Touhou Little Maid remain optional.
 
 发布产物 / Release artifact: `build/libs/mathmaster-1.2.2.jar`
 SHA-256: `FAAEA3DA9F334739F817C0829937047067F6FD6032743867C488B0DB92856CCE`
@@ -122,7 +190,7 @@ SHA-256: `FAAEA3DA9F334739F817C0829937047067F6FD6032743867C488B0DB92856CCE`
 - 主世界每累计 1 分钟降低 10 点数字污染；成功睡过夜时，跳过的时间也计入净化。
 - 清理未使用的构建模板配置与少量冗余代码，保留现有注册 ID 和存档数据格式。
 
-Curios 仍是客户端和服务端必需前置；Jade、JEI、MadnessCore、MCphone 和 Touhou Little Maid 仍是可选联动。
+Curios 仍是客户端和服务端必需前置；Jade、JEI、MCphone 和 Touhou Little Maid 仍是可选联动。
 
 #### 发布产物
 
@@ -147,7 +215,7 @@ Curios 仍是客户端和服务端必需前置；Jade、JEI、MadnessCore、MCph
 - Digital pollution decreases by 10 points for each accumulated minute in the Overworld. Time skipped by a successful night's sleep also counts toward this reduction.
 - Removed unused build-template configuration and minor redundant code while retaining existing registry IDs and save-data formats.
 
-Curios remains required on both client and server. Jade, JEI, MadnessCore, MCphone, and Touhou Little Maid remain optional integrations.
+Curios remains required on both client and server. Jade, JEI, MCphone, and Touhou Little Maid remain optional integrations.
 
 #### Release artifact
 
@@ -189,8 +257,7 @@ Curios remains required on both client and server. Jade, JEI, MadnessCore, MCpho
 ### 界面与联动
 
 - 智识之镜可以对空气或方块持续使用 2 秒进行自我洞悉，查看玩家名称、UUID、当前智识、升级经验和数字污染值。
-- 新增 MadnessCore 可选联动：安装后，开始答题会消耗书籍难度一半的精神值；精神值不足时禁止继续答题。完成指定数学书可获得对应位阶贡献。
-- Jade 生物信息可显示素数标记；不安装 Jade、JEI、MadnessCore、MCphone 或 Touhou Little Maid 时，不会加载对应可选联动。
+- Jade 生物信息可显示素数标记；不安装 Jade、JEI、MCphone 或 Touhou Little Maid 时，不会加载对应可选联动。
 
 ### 修复与改进
 

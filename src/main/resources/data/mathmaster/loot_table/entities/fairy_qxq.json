@@ -1,0 +1,51 @@
+{
+  "type": "minecraft:entity",
+  "random_sequence": "mathmaster:entities/fairy_qxq",
+  "pools": [
+    {
+      "name": "palindrome_gummy",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.75}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:palindrome_gummy",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 1, "max": 3}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sugar",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:sugar",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 1, "max": 3}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "probability_core",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.15}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:probability_core"
+        }
+      ]
+    }
+  ]
+}

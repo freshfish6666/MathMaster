@@ -4,7 +4,6 @@ import com.freshfish.mathmaster.init.ModAttachments;
 import com.freshfish.mathmaster.item.AxiomCaseItem;
 import com.freshfish.mathmaster.network.ReturnAnchorsPayload;
 import com.freshfish.mathmaster.network.ReturnControlPayload;
-import com.freshfish.mathmaster.pollution.DigitalPollutionManager;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -66,7 +65,10 @@ public final class ReturnSkill {
         if (action == ReturnControlPayload.CANCEL) { cancel(player); return; }
         if (action == ReturnControlPayload.CLOSE) { VIEWERS.remove(player.getUUID()); return; }
         // A stale screen or forged packet cannot edit hidden slots or supply coordinates.
-        if (!VIEWERS.containsKey(player.getUUID()) || !canUse(player) || !selected(player)) return;
+        if (!VIEWERS.containsKey(player.getUUID()) || !canUse(player) || !selected(player)
+                || com.freshfish.mathmaster.dimension.CourtAudience.watching(player)
+                || com.freshfish.mathmaster.entity.CityHuskFinale.watching(player)
+                || com.freshfish.mathmaster.dimension.MirrorCurse.locked(player)) return;
         int level = AxiomEffectManager.getEquippedLevel(player, AxiomDefinition.RETURN);
         ReturnAnchorData data = anchors(player);
         data.normalizeSelection(level);
@@ -167,8 +169,8 @@ public final class ReturnSkill {
         if (!arrived) { message(player, "message.mathmaster.axiom.return.unavailable"); return; }
         player.setDeltaMovement(Vec3.ZERO);
         player.resetFallDistance();
-        player.getData(ModAttachments.AXIOM_SKILL_DATA).setReturnCooldownTicks(AxiomCooldownHandler.applyRingBypass(player, cooldownTicks(level)));
-        DigitalPollutionManager.add(player, 2 * level);
+        player.getData(ModAttachments.AXIOM_SKILL_DATA).setReturnCooldownTicks(AlgebraRing.cooldown(player, cooldownTicks(level)));
+        AxiomCasts.complete(player, AxiomDefinition.RETURN, AlgebraRing.pollutionCost(player, 2 * level));
         if (player.isAlive()) message(player, "message.mathmaster.axiom.return.arrived");
     }
 

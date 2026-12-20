@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "mathmaster:chests/returning_court/moon_with_dial",
+  "pools": [
+    {
+      "name": "moon",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "mathmaster:chests/returning_court/moon"
+        }
+      ]
+    },
+    {
+      "name": "celestial_dial",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:celestial_dial"
+        }
+      ]
+    }
+  ]
+}

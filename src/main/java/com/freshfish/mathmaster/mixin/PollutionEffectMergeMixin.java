@@ -1,6 +1,7 @@
 package com.freshfish.mathmaster.mixin;
 
 import com.freshfish.mathmaster.block.DigitallyCorruptedBlock;
+import com.freshfish.mathmaster.event.FlowEffectHandler;
 import com.freshfish.mathmaster.init.ModMobEffects;
 import com.freshfish.mathmaster.pollution.PollutionExposure;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -13,8 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(MobEffectInstance.class)
 public abstract class PollutionEffectMergeMixin {
     @Inject(method="update",at=@At("HEAD"),cancellable=true)
-    private void mathmaster$mergeExternalPollution(MobEffectInstance added, CallbackInfoReturnable<Boolean> result) {
+    private void mathmaster$mergeExternalEffect(MobEffectInstance added, CallbackInfoReturnable<Boolean> result) {
         MobEffectInstance current = (MobEffectInstance)(Object)this;
+        if (FlowEffectHandler.mergeExternal(current, added)) {
+            result.setReturnValue(true);
+            return;
+        }
         if (!current.is(ModMobEffects.DIGITAL_POLLUTION) || !added.is(current.getEffect())
                 || !DigitallyCorruptedBlock.isGrantedEffect(current)
                 || DigitallyCorruptedBlock.isGrantedEffect(added)) return;

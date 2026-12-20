@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:geometry/qed",
+  "display": {
+    "icon": {
+      "id": "mathmaster:prime_pistol"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.geometry.three_primes.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.geometry.three_primes.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

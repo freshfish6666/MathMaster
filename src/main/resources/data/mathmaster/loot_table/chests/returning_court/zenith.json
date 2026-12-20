@@ -1,0 +1,110 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "mathmaster:chests/returning_court/zenith",
+  "pools": [
+    {
+      "name": "returning_hourglass",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:returning_hourglass"
+        }
+      ]
+    },
+    {
+      "name": "lingxu_ingot",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:lingxu_ingot",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 1, "max": 3}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "prime_core",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:prime_core",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 1, "max": 2}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "prime_nugget",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.55}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:prime_nugget",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 3, "max": 6}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "diamond",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.45}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 2, "max": 4}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "advanced_math_study_note",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.25}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:advanced_math_study_note"
+        }
+      ]
+    },
+    {
+      "name": "experience_bottle",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:experience_bottle",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 6, "max": 12}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

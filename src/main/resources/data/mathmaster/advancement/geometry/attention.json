@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:geometry/gateway",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.geometry.attention.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.geometry.attention.description"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

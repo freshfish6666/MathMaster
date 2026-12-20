@@ -211,7 +211,7 @@ public final class IntelligenceCommand {
     private enum Type {
         POINTS(
                 "points",
-                IntelligenceManager::addExperience,
+                IntelligenceManager::adjustExperience,
                 IntelligenceManager::setExperience,
                 player -> IntelligenceManager.get(player).getExperience()
         ),

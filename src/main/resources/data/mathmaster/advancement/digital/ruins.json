@@ -1,0 +1,36 @@
+{
+  "parent": "mathmaster:digital/root",
+  "display": {
+    "icon": {
+      "id": "mathmaster:subterranean_compass"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.digital.ruins.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.digital.ruins.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "dimension": "mathmaster:digital_dimension",
+            "structures": [
+              "mathmaster:wasteland_survey_house",
+              "mathmaster:wasteland_dry_cistern",
+              "mathmaster:wasteland_signal_tower"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

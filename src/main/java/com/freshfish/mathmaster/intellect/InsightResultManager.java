@@ -1,23 +1,15 @@
 package com.freshfish.mathmaster.intellect;
 
-import com.freshfish.mathmaster.MathMaster;
+import com.freshfish.mathmaster.advancement.MathAdvancements;
 import com.freshfish.mathmaster.config.MathMasterConfig;
 import com.freshfish.mathmaster.init.ModAttachments;
 import com.freshfish.mathmaster.intelligence.IntelligenceData;
 import com.freshfish.mathmaster.intelligence.IntelligenceManager;
-import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class InsightResultManager {
-    private static final String COMPLETION_CRITERION = "completed";
-    private static final ResourceLocation MIRROR_ALL_BEINGS =
-            ResourceLocation.fromNamespaceAndPath(MathMaster.MODID, "insight/mirror_all_beings");
-    private static final ResourceLocation COUNTLESS_CREATURES =
-            ResourceLocation.fromNamespaceAndPath(MathMaster.MODID, "insight/countless_creatures");
-    private static final ResourceLocation GOTHAM_NIGHTMARE =
-            ResourceLocation.fromNamespaceAndPath(MathMaster.MODID, "insight/gotham_nightmare");
     private static final ResourceLocation BAT = ResourceLocation.withDefaultNamespace("bat");
 
     private InsightResultManager() {
@@ -38,8 +30,12 @@ public final class InsightResultManager {
         int safeCorrect = Math.max(0, Math.min(correctAnswers, safeTotal));
         InsightResultData results = player.getData(ModAttachments.INSIGHT_RESULTS);
         results.record(entityTypeId, safeCorrect, safeTotal);
-        if (safeTotal > 0 && safeCorrect == safeTotal && entityTypeId.equals(BAT)) {
-            awardAdvancement(player, GOTHAM_NIGHTMARE);
+        if (safeTotal > 0 && safeCorrect == safeTotal) {
+            // Compare before the session's XP can lift the player past the target.
+            boolean smarterTarget = targetIntellect > IntelligenceManager.getEffectiveIq(player);
+            MathAdvancements.award(player, "insight/first");
+            if (smarterTarget) MathAdvancements.award(player, "insight/dignity");
+            if (entityTypeId.equals(BAT)) MathAdvancements.award(player, "insight/gotham_nightmare");
         }
         awardSpeciesAdvancements(player, results.getDistinctEntityTypeCount());
 
@@ -72,20 +68,10 @@ public final class InsightResultManager {
 
     private static void awardSpeciesAdvancements(ServerPlayer player, int distinctEntityTypes) {
         if (distinctEntityTypes >= 10) {
-            awardAdvancement(player, MIRROR_ALL_BEINGS);
+            MathAdvancements.award(player, "insight/mirror_all_beings");
         }
         if (distinctEntityTypes > 30) {
-            awardAdvancement(player, COUNTLESS_CREATURES);
-        }
-    }
-
-    private static void awardAdvancement(ServerPlayer player, ResourceLocation advancementId) {
-        AdvancementHolder advancement = player.serverLevel()
-                .getServer()
-                .getAdvancements()
-                .get(advancementId);
-        if (advancement != null) {
-            player.getAdvancements().award(advancement, COMPLETION_CRITERION);
+            MathAdvancements.award(player, "insight/countless_creatures");
         }
     }
 }

@@ -1,0 +1,53 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "name": "book",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.75}],
+      "entries": [{"type": "minecraft:item", "name": "minecraft:book"}],
+      "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 5}}]
+    },
+    {
+      "name": "experience_bottle",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.7}],
+      "entries": [{"type": "minecraft:item", "name": "minecraft:experience_bottle"}],
+      "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 5, "max": 12}}]
+    },
+    {
+      "name": "probability_core",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.6}],
+      "entries": [{"type": "minecraft:item", "name": "mathmaster:probability_core"}],
+      "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 3, "max": 6}}]
+    },
+    {
+      "name": "advanced_math_study_note",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.25}],
+      "entries": [{"type": "minecraft:item", "name": "mathmaster:advanced_math_study_note"}]
+    },
+    {
+      "name": "enchanted_book",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.4}],
+      "entries": [{"type": "minecraft:item", "name": "minecraft:book"}],
+      "functions": [{"function": "minecraft:enchant_randomly", "options": "#minecraft:on_random_loot"}]
+    },
+    {
+      "name": "golden_apple",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.35}],
+      "entries": [{"type": "minecraft:item", "name": "minecraft:golden_apple"}],
+      "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]
+    },
+    {
+      "name": "collatz_fruit",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.75}],
+      "entries": [{"type": "minecraft:item", "name": "mathmaster:collatz_fruit"}],
+      "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 3, "max": 6}}]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.58,
+  "downfall": 0.55,
+  "effects": {
+    "sky_color": 7823261,
+    "fog_color": 10061999,
+    "water_color": 4941934,
+    "water_fog_color": 2566710,
+    "grass_color": 6259780,
+    "foliage_color": 5670206
+  },
+  "carvers": { "air": ["mathmaster:digital/tunnels", "mathmaster:digital/rift"] },
+  "features": [[], [], [], [], [], [], [], ["mathmaster:digital/cave_seams", "mathmaster:digital/ores"], [], ["mathmaster:digital/collatz_forest"], []],
+  "spawners": {},
+  "spawn_costs": {}
+}

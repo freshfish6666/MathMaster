@@ -13,6 +13,7 @@ import com.freshfish.mathmaster.quiz.QuizLauncher;
 import com.freshfish.mathmaster.reward.RewardManager;
 import com.freshfish.mathmaster.reward.HighestTierRewardLimit;
 import com.freshfish.mathmaster.reward.QuizPenaltyManager;
+import com.freshfish.mathmaster.reward.QuizPurification;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -269,6 +270,7 @@ public class BookshelfQuizMenu extends AbstractContainerMenu {
         if (id == correctOptionIndex) {
             this.answerState.set(CORRECT_STATE_OFFSET + id);
             QuizProgressManager.recordCorrect(serverPlayer, this.quizBank, this.questionId);
+            QuizPurification.onCorrect(serverPlayer, this.quizBank);
             int experienceIqCap = (int) Math.min(
                     IntelligenceData.MAX_IQ,
                     10L * difficulty + 50L
@@ -283,6 +285,9 @@ public class BookshelfQuizMenu extends AbstractContainerMenu {
             serverPlayer.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 1.0F, 1.0F);
         } else {
             this.answerState.set(id + 1);
+            // The correct choice occupies a random slot among three ordered distractors.
+            int wrongIndex = id < this.correctOptionIndex ? id : id - 1;
+            QuizProgressManager.recordWrong(serverPlayer, this.quizBank, this.questionId, this.wrongAnswers, wrongIndex);
             applyWrongPenalty(serverPlayer);
             serverPlayer.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 1.0F, 1.0F);
         }

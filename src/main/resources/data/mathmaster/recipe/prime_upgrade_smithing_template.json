@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["LTL", "LBL", "LLL"],
+  "key": {
+    "L": {"item": "mathmaster:lingxu_ingot"},
+    "T": {"item": "mathmaster:prime_upgrade_smithing_template"},
+    "B": {"item": "minecraft:diamond_block"}
+  },
+  "result": {"id": "mathmaster:prime_upgrade_smithing_template", "count": 2}
+}

@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_template": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "mathmaster:prime_upgrade_smithing_template"}]}
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {"recipe": "mathmaster:prime_upgrade_smithing_template"}
+    }
+  },
+  "requirements": [["has_template", "has_the_recipe"]],
+  "rewards": {"recipes": ["mathmaster:prime_upgrade_smithing_template"]}
+}

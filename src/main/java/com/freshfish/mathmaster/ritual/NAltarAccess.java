@@ -1,5 +1,6 @@
 package com.freshfish.mathmaster.ritual;
 
+import com.freshfish.mathmaster.advancement.MathAdvancements;
 import com.freshfish.mathmaster.init.ModAttachments;
 import com.freshfish.mathmaster.intelligence.IntelligenceManager;
 import net.minecraft.network.chat.Component;
@@ -21,6 +22,7 @@ public final class NAltarAccess {
                 || results.getDistinctEntityTypeCount() < REQUIRED_SPECIES
                 || IntelligenceManager.getEffectiveIq(player) <= IQ_THRESHOLD) return false;
         results.unlockNAltar();
+        MathAdvancements.award(player, "geometry/attention");
         player.displayClientMessage(Component.translatable("message.mathmaster.n_altar.unlocked"), false);
         return true;
     }

@@ -1,0 +1,42 @@
+{
+  "parent": "mathmaster:geometry/lingxu",
+  "display": {
+    "icon": {
+      "id": "mathmaster:lingxu_chestplate"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.geometry.flow.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.geometry.flow.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": {
+          "equipment": {
+            "head": {
+              "items": "mathmaster:lingxu_helmet"
+            },
+            "chest": {
+              "items": "mathmaster:lingxu_chestplate"
+            },
+            "legs": {
+              "items": "mathmaster:lingxu_leggings"
+            },
+            "feet": {
+              "items": "mathmaster:lingxu_boots"
+            }
+          }
+        }
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "mathmaster:even_music_box",
+    "mathmaster:triangular_music_box",
+    "mathmaster:fibonacci_music_box"
+  ]
+}

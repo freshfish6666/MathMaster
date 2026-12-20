@@ -2,7 +2,7 @@
   "parent": "mathmaster:pollution/patient_zero",
   "display": {
     "icon": {
-      "id": "mathmaster:pollution_iron_to_dust_icon"
+      "id": "minecraft:poppy"
     },
     "title": {
       "translate": "advancements.mathmaster.pollution.iron_to_dust.title"

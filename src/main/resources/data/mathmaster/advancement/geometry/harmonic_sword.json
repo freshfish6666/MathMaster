@@ -1,0 +1,27 @@
+{
+  "parent": "mathmaster:geometry/harmonic_core",
+  "display": {
+    "icon": {
+      "id": "mathmaster:harmonic_sword"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.geometry.harmonic_sword.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.geometry.harmonic_sword.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "mathmaster:harmonic_sword"
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

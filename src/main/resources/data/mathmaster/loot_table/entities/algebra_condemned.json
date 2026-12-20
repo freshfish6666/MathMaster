@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:set",
+          "functions": [
+            {
+              "function": "minecraft:set_custom_data",
+              "tag": "{mathmaster_set_type:\"algebra\"}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "mathmaster:entities/algebra_condemned"
+}

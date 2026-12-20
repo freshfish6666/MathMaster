@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:digital/root",
+  "display": {
+    "icon": {
+      "id": "mathmaster:old_group_photo"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.digital.zero.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.digital.zero.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

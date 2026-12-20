@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "mathmaster:fairy_valley_planks",
+    "mathmaster:fairy_valley_trunk",
     "mathmaster:axiom_deduction_table",
     "mathmaster:collatz_root",
     "mathmaster:collatz_log",
@@ -37,6 +39,7 @@
     "mathmaster:purple_collatz_button",
     "mathmaster:blue_collatz_button",
     "mathmaster:purple_collatz_pressure_plate",
-    "mathmaster:blue_collatz_pressure_plate"
+    "mathmaster:blue_collatz_pressure_plate",
+    "mathmaster:steve_cover"
   ]
 }

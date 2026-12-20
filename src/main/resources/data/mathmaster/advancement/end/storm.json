@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:end/defeat",
+  "display": {
+    "icon": {
+      "id": "minecraft:lightning_rod"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.end.storm.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.end.storm.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

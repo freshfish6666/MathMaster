@@ -20,6 +20,8 @@ public final class DimensionPollutionLevels {
         var entries = MathMasterConfig.dimensionPollutionLevels();
         if (entries != cachedEntries) {
             Map<ResourceLocation,Integer> parsed = new HashMap<>();
+            // Existing server configs predate this dimension. Explicit overrides and the global empty-list opt-out still win.
+            if (!entries.isEmpty()) parsed.put(com.freshfish.mathmaster.dimension.ZenosDream.ID, 5);
             for (String entry : entries) {
                 int split = entry.lastIndexOf('=');
                 parsed.put(ResourceLocation.parse(entry.substring(0,split).trim()),

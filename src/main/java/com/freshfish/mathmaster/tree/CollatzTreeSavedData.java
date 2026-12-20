@@ -1,5 +1,6 @@
 package com.freshfish.mathmaster.tree;
 
+import com.freshfish.mathmaster.advancement.MathAdvancements;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -15,18 +16,40 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /** One dimension-local controller per tree, with independent saved growing branches. */
 public final class CollatzTreeSavedData extends SavedData {
     private static final Factory<CollatzTreeSavedData> FACTORY = new Factory<>(CollatzTreeSavedData::new, CollatzTreeSavedData::load);
     private final Map<BlockPos, Tree> trees = new LinkedHashMap<>();
+    private final Map<BlockPos, UUID> planters = new LinkedHashMap<>();
+
+    public void recordPlanter(BlockPos sapling, UUID player) {
+        planters.put(sapling.immutable(), player);
+        setDirty();
+    }
+
+    public UUID forgetPlanter(BlockPos sapling) {
+        UUID owner = planters.remove(sapling);
+        if (owner != null) setDirty();
+        return owner;
+    }
 
     public static CollatzTreeSavedData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(FACTORY, "mathmaster_collatz_trees");
     }
 
     public void start(BlockPos root, int initial, long now) {
-        Tree tree = new Tree(root);
+        start(root, initial, now, false);
+    }
+
+    void start(BlockPos root, int initial, long now, boolean forest) {
+        start(root, initial, now, forest, null);
+    }
+
+    void start(BlockPos root, int initial, long now, boolean forest, UUID planter) {
+        Tree tree = new Tree(root, forest);
+        tree.planter = planter;
         Branch branch = new Branch(root, initial, Direction.UP);
         branch.tip = root.above(); branch.remaining--; branch.segment.add(branch.tip);
         branch.nextTick = now + CollatzTreeGrowth.LOG_INTERVAL_TICKS;
@@ -72,6 +95,10 @@ public final class CollatzTreeSavedData extends SavedData {
                 if (b.remaining == -1) {
                     int count = CollatzTreeGrowth.forkCount(level.random.nextInt(100), tree.forkBudget);
                     tree.forkBudget -= count - 1;
+                    if (count > 1 && tree.planter != null) {
+                        MathAdvancements.award(level.getServer(), tree.planter, "geometry/one_tree");
+                        tree.planter = null;
+                    }
                     var directions = new ArrayList<Direction>();
                     for (Direction d : Direction.values()) if (d != b.direction.getOpposite()) directions.add(d);
                     for (int i = directions.size()-1; i > 0; i--) java.util.Collections.swap(directions, i, level.random.nextInt(i+1));
@@ -85,7 +112,7 @@ public final class CollatzTreeSavedData extends SavedData {
                 } else if (advance(level, tree, b, now, family)) branches.remove();
             }
             tree.branches.addAll(children);
-            if (invalid || tree.branches.isEmpty() || tree.total >= CollatzTreeGrowth.MAX_LOGS) {
+            if (invalid || tree.branches.isEmpty() || tree.total >= tree.maxLogs()) {
                 iterator.remove(); setDirty();
             }
         }
@@ -99,9 +126,13 @@ public final class CollatzTreeSavedData extends SavedData {
     private boolean advance(ServerLevel level, Tree tree, Branch b, long now, CollatzTreeFamily family) {
         b.nextTick = now + CollatzTreeGrowth.LOG_INTERVAL_TICKS;
         setDirty();
-        if (tree.total >= CollatzTreeGrowth.MAX_LOGS && b.remaining > 0) return false;
+        if (tree.total >= tree.maxLogs() && b.remaining > 0) return false;
         Direction direction = CollatzTreeGrowth.choose(level, tree, b);
-        if (direction == null) return false;
+        if (direction == null) {
+            // Natural branches that have no space finish instead of retrying indefinitely.
+            return tree.forest && level.hasChunksAt(b.tip.offset(-1, 0, -1), b.tip.offset(1, 0, 1)) && ++b.blocked >= 30;
+        }
+        b.blocked = 0;
         b.firstStep = false; b.direction = direction; b.tip = b.tip.relative(direction);
         tree.wood.add(b.tip);
         if (b.remaining > 0) {
@@ -119,11 +150,21 @@ public final class CollatzTreeSavedData extends SavedData {
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
+        ListTag planted = new ListTag();
+        planters.forEach((pos, player) -> {
+            var entry = new CompoundTag();
+            entry.putLong("pos", pos.asLong());
+            entry.putUUID("player", player);
+            planted.add(entry);
+        });
+        tag.put("planters", planted);
         ListTag list = new ListTag();
         for (Tree tree : trees.values()) {
             CompoundTag t = new CompoundTag();
             t.putLong("root", tree.root.asLong()); t.putInt("total", tree.total);
             t.putInt("fork_budget", tree.forkBudget); t.putInt("completed", tree.completed);
+            if (tree.forest) t.putBoolean("forest", true);
+            if (tree.planter != null) t.putUUID("planter", tree.planter);
             t.putLongArray("wood", tree.wood.stream().mapToLong(BlockPos::asLong).toArray());
             ListTag branches = new ListTag();
             for (Branch b : tree.branches) branches.add(saveBranch(b));
@@ -141,18 +182,27 @@ public final class CollatzTreeSavedData extends SavedData {
         t.putInt("value", b.value); t.putInt("remaining", b.remaining);
         t.putInt("direction", b.direction.ordinal()); t.putLong("next_tick", b.nextTick);
         t.putLong("paused_at", b.pausedAt); t.putBoolean("first_step", b.firstStep);
+        if (b.blocked != 0) t.putInt("blocked", b.blocked);
         t.putLongArray("segment", b.segment.stream().mapToLong(BlockPos::asLong).toArray());
         return t;
     }
 
     public static CollatzTreeSavedData load(CompoundTag tag, HolderLookup.Provider provider) {
         var data = new CollatzTreeSavedData();
+        var planted = tag.getList("planters", Tag.TAG_COMPOUND);
+        for (int i = 0; i < planted.size(); i++) {
+            var entry = planted.getCompound(i);
+            if (entry.hasUUID("player") && entry.contains("pos", Tag.TAG_LONG))
+                data.planters.put(BlockPos.of(entry.getLong("pos")), entry.getUUID("player"));
+        }
         var list = tag.getList("trees", Tag.TAG_COMPOUND);
         for (int i=0; i<list.size(); i++) {
             var t = list.getCompound(i);
-            Tree tree = new Tree(BlockPos.of(t.getLong("root")));
+            Tree tree = new Tree(BlockPos.of(t.getLong("root")), t.getBoolean("forest"));
+            if (!tree.forest && t.hasUUID("planter")) tree.planter = t.getUUID("planter");
             tree.total = t.getInt("total");
-            tree.forkBudget = t.contains("fork_budget") ? Math.clamp(t.getInt("fork_budget"), 0, 49) : 49;
+            int maxForks = tree.forkBudget;
+            tree.forkBudget = t.contains("fork_budget") ? Math.clamp(t.getInt("fork_budget"), 0, maxForks) : maxForks;
             tree.completed = Math.clamp(t.getInt("completed"), 0, 50);
             for (long pos : t.getLongArray("wood")) tree.wood.add(BlockPos.of(pos));
             if (t.contains("branches", Tag.TAG_LIST)) {
@@ -165,8 +215,8 @@ public final class CollatzTreeSavedData extends SavedData {
                 // Migrate existing single-branch trees without resetting their current segment or timer.
                 Branch b = loadBranch(t); if (b != null) tree.branches.add(b);
             }
-            if (tree.total < 1 || tree.total > CollatzTreeGrowth.MAX_LOGS || tree.branches.isEmpty()
-                    || tree.branches.size() + tree.completed > 50 - tree.forkBudget) continue;
+            if (tree.total < 1 || tree.total > tree.maxLogs() || tree.branches.isEmpty()
+                    || tree.branches.size() + tree.completed > maxForks + 1 - tree.forkBudget) continue;
             data.trees.put(tree.root, tree);
         }
         return data;
@@ -178,21 +228,31 @@ public final class CollatzTreeSavedData extends SavedData {
         Branch b = new Branch(BlockPos.of(t.getLong("node")), value, Direction.from3DDataValue(t.getInt("direction")));
         b.tip = BlockPos.of(t.getLong("tip")); b.remaining = remaining; b.nextTick = t.getLong("next_tick");
         b.pausedAt = t.contains("paused_at") ? t.getLong("paused_at") : -1; b.firstStep = t.getBoolean("first_step");
+        b.blocked = Math.clamp(t.getInt("blocked"), 0, 29);
         for (long pos : t.getLongArray("segment")) b.segment.add(BlockPos.of(pos));
         return b;
     }
 
     static final class Tree {
         final BlockPos root;
-        int total, forkBudget = CollatzTreeGrowth.MAX_ENDPOINTS - 1, completed;
+        final boolean forest;
+        UUID planter;
+        int total, forkBudget, completed;
         final List<Branch> branches = new ArrayList<>();
         final Set<BlockPos> wood = new HashSet<>();
-        Tree(BlockPos root) { this.root = root.immutable(); }
+        Tree(BlockPos root) { this(root, false); }
+        Tree(BlockPos root, boolean forest) {
+            this.root = root.immutable();
+            this.forest = forest;
+            forkBudget = forest ? CollatzTreeGrowth.FOREST_FORKS : CollatzTreeGrowth.MAX_ENDPOINTS - 1;
+        }
+
+        int maxLogs() { return forest ? CollatzTreeGrowth.FOREST_LOGS : CollatzTreeGrowth.MAX_LOGS; }
     }
 
     static final class Branch {
         BlockPos node, tip;
-        int value, remaining;
+        int value, remaining, blocked;
         long nextTick, pausedAt = -1;
         Direction direction;
         boolean firstStep;

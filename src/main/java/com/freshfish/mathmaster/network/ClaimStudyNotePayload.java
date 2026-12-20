@@ -1,6 +1,7 @@
 package com.freshfish.mathmaster.network;
 
 import com.freshfish.mathmaster.MathMaster;
+import com.freshfish.mathmaster.advancement.MathAdvancements;
 import com.freshfish.mathmaster.init.ModAttachments;
 import com.freshfish.mathmaster.menu.MathMasterGuideMenu;
 import com.freshfish.mathmaster.quiz.QuizBank;
@@ -57,10 +58,13 @@ public record ClaimStudyNotePayload(String bankId) implements CustomPacketPayloa
             }
 
             ItemStack note = noteItem.getDefaultInstance();
-            if (!player.getInventory().add(note)) {
-                player.drop(note, false);
+            boolean delivered = player.getInventory().add(note);
+            if (!delivered) {
+                var dropped = player.drop(note, false);
+                delivered = dropped != null && dropped.isAddedToLevel();
             }
             player.getCooldowns().addCooldown(noteItem, bank.difficulty() * 20);
+            if (delivered) MathAdvancements.award(player, "axiom/review");
         });
     }
 

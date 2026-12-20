@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:geometry/harmonic_sword",
+  "display": {
+    "icon": {
+      "id": "minecraft:note_block"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.geometry.fortissimo.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.geometry.fortissimo.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

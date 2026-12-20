@@ -1,0 +1,31 @@
+{
+  "parent": "mathmaster:geometry/qed",
+  "display": {
+    "icon": {
+      "id": "mathmaster:harmonic_core"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.geometry.harmonic_core.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.geometry.harmonic_core.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mathmaster:harmonic_core"
+          }
+        ]
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

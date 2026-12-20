@@ -1,0 +1,15 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "mathmaster:block/q_altar",
+    "stone": "mathmaster:block/q_altar"
+  },
+  "elements": [
+    {"name":"East","from":[10.5,-1.5,1.25],"to":[12.0,6.5,2.75],"faces":{"west":{"uv":[8.0,6.0,8.5,8.0],"texture":"#stone"},"east":{"uv":[8.0,6.0,8.5,8.0],"texture":"#stone"},"down":{"uv":[8.0,8.0,8.5,8.5],"texture":"#stone"},"up":{"uv":[8.0,8.0,8.5,8.5],"texture":"#stone"},"north":{"uv":[8.0,6.0,8.5,8.0],"texture":"#stone"},"south":{"uv":[8.0,6.0,8.5,8.0],"texture":"#stone"}}},
+    {"name":"Crown R0","from":[4,11.0,1.25],"to":[6,12.5,2.75],"faces":{"west":{"uv":[9.25,8.5,9.75,9.0],"texture":"#stone"},"east":{"uv":[9.25,8.5,9.75,9.0],"texture":"#stone"},"down":{"uv":[9.25,8.5,9.75,9.0],"texture":"#stone"},"up":{"uv":[9.25,8.5,9.75,9.0],"texture":"#stone"},"north":{"uv":[9.25,8.5,9.75,9.0],"texture":"#stone"},"south":{"uv":[9.25,8.5,9.75,9.0],"texture":"#stone"}}},
+    {"name":"Crown R1","from":[6,10.0,1.25],"to":[8,11.5,2.75],"faces":{"west":{"uv":[7.0,8.25,7.5,8.75],"texture":"#stone"},"east":{"uv":[7.0,8.25,7.5,8.75],"texture":"#stone"},"down":{"uv":[7.0,8.25,7.5,8.75],"texture":"#stone"},"up":{"uv":[7.0,8.25,7.5,8.75],"texture":"#stone"},"north":{"uv":[7.0,8.25,7.5,8.75],"texture":"#stone"},"south":{"uv":[7.0,8.25,7.5,8.75],"texture":"#stone"}}},
+    {"name":"Crown R2","from":[8,8.5,1.25],"to":[9,10.5,2.75],"faces":{"west":{"uv":[7.5,7.75,8.0,8.25],"texture":"#stone"},"east":{"uv":[7.5,7.75,8.0,8.25],"texture":"#stone"},"down":{"uv":[7.0,7.75,7.25,8.25],"texture":"#stone"},"up":{"uv":[7.0,7.75,7.25,8.25],"texture":"#stone"},"north":{"uv":[7.0,7.75,7.25,8.25],"texture":"#stone"},"south":{"uv":[7.0,7.75,7.25,8.25],"texture":"#stone"}}},
+    {"name":"Crown R3","from":[9,7.5,1.25],"to":[10,9.5,2.75],"faces":{"west":{"uv":[7.75,7.5,8.25,8.0],"texture":"#stone"},"east":{"uv":[7.75,7.5,8.25,8.0],"texture":"#stone"},"down":{"uv":[7.25,7.5,7.5,8.0],"texture":"#stone"},"up":{"uv":[7.25,7.5,7.5,8.0],"texture":"#stone"},"north":{"uv":[7.25,7.5,7.5,8.0],"texture":"#stone"},"south":{"uv":[7.25,7.5,7.5,8.0],"texture":"#stone"}}},
+    {"name":"Crown R4","from":[10,6.5,1.25],"to":[11,8.5,2.75],"faces":{"west":{"uv":[8.0,7.25,8.5,7.75],"texture":"#stone"},"east":{"uv":[8.0,7.25,8.5,7.75],"texture":"#stone"},"down":{"uv":[7.5,7.25,7.75,7.75],"texture":"#stone"},"up":{"uv":[7.5,7.25,7.75,7.75],"texture":"#stone"},"north":{"uv":[7.5,7.25,7.75,7.75],"texture":"#stone"},"south":{"uv":[7.5,7.25,7.75,7.75],"texture":"#stone"}}}
+  ]
+}

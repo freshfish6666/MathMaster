@@ -1,0 +1,90 @@
+{
+  "type": "minecraft:gift",
+  "pools": [
+    {
+      "name": "prime_upgrade_smithing_template",
+      "rolls": 1,
+      "entries": [{"type": "minecraft:item", "name": "mathmaster:prime_upgrade_smithing_template"}]
+    },
+    {
+      "name": "q_chain",
+      "rolls": 1,
+      "entries": [{"type": "minecraft:item", "name": "mathmaster:q_chain"}]
+    },
+    {
+      "name": "tenth_slot",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}],
+      "entries": [{"type": "minecraft:item", "name": "mathmaster:tenth_slot"}]
+    },
+    {
+      "name": "probability_core",
+      "rolls": 1,
+      "entries": [{"type": "minecraft:item", "name": "mathmaster:probability_core"}],
+      "functions": [{
+        "function": "minecraft:set_count",
+        "count": {"type": "minecraft:uniform", "min": 10, "max": 16}
+      }]
+    },
+    {
+      "name": "lingxu_ingot",
+      "rolls": 1,
+      "entries": [{"type": "minecraft:item", "name": "mathmaster:lingxu_ingot"}],
+      "functions": [{
+        "function": "minecraft:set_count",
+        "count": {"type": "minecraft:uniform", "min": 6, "max": 10}
+      }]
+    },
+    {
+      "name": "prime_core",
+      "rolls": 1,
+      "entries": [{"type": "minecraft:item", "name": "mathmaster:prime_core"}],
+      "functions": [{
+        "function": "minecraft:set_count",
+        "count": {"type": "minecraft:uniform", "min": 3, "max": 6}
+      }]
+    },
+    {
+      "name": "diamond",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.75}],
+      "entries": [{"type": "minecraft:item", "name": "minecraft:diamond"}],
+      "functions": [{
+        "function": "minecraft:set_count",
+        "count": {"type": "minecraft:uniform", "min": 3, "max": 6}
+      }]
+    },
+    {
+      "name": "prime_ingot",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}],
+      "entries": [{"type": "minecraft:item", "name": "mathmaster:prime_ingot"}],
+      "functions": [{
+        "function": "minecraft:set_count",
+        "count": {"type": "minecraft:uniform", "min": 1, "max": 2}
+      }]
+    },
+    {
+      "name": "golden_apple",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.8}],
+      "entries": [{"type": "minecraft:item", "name": "minecraft:golden_apple"}],
+      "functions": [{
+        "function": "minecraft:set_count",
+        "count": {"type": "minecraft:uniform", "min": 2, "max": 4}
+      }]
+    },
+    {
+      "name": "enchanted_golden_apple",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.15}],
+      "entries": [{"type": "minecraft:item", "name": "minecraft:enchanted_golden_apple"}]
+    },
+    {
+      "name": "advanced_math_study_note",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.4}],
+      "entries": [{"type": "minecraft:item", "name": "mathmaster:advanced_math_study_note"}]
+    }
+  ]
+}

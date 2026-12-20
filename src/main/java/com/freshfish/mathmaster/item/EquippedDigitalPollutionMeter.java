@@ -12,8 +12,14 @@ public final class EquippedDigitalPollutionMeter {
 
     public static boolean isEquipped(LivingEntity entity) {
         return CuriosApi.getCuriosInventory(entity)
-                .flatMap(handler -> handler.findCurio(SLOT_ID, 0))
-                .map(result -> result.stack().is(ModItems.DIGITAL_POLLUTION_METER.get()))
+                .map(handler -> handler.getStacksHandler(SLOT_ID).map(slots -> {
+                    var stacks = slots.getStacks();
+                    for (int index = 0; index < stacks.getSlots(); index++) {
+                        if (handler.isSlotActive(SLOT_ID, index)
+                                && stacks.getStackInSlot(index).is(ModItems.DIGITAL_POLLUTION_METER.get())) return true;
+                    }
+                    return false;
+                }).orElse(false))
                 .orElse(false);
     }
 }

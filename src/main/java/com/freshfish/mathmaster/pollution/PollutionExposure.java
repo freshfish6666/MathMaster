@@ -1,10 +1,13 @@
 package com.freshfish.mathmaster.pollution;
 
 import com.freshfish.mathmaster.block.DigitallyCorruptedBlock;
+import com.freshfish.mathmaster.dimension.ZenithEvents;
 import com.freshfish.mathmaster.init.ModBlocks;
 import com.freshfish.mathmaster.init.ModItems;
 import com.freshfish.mathmaster.init.ModMobEffects;
+import com.freshfish.mathmaster.item.PrimeArmorItem;
 import com.freshfish.mathmaster.mixin.PollutionEffectAccess;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,7 +31,7 @@ public final class PollutionExposure {
 
     public static int blockLevel(LivingEntity entity) {
         if (!entity.level().getBlockState(entity.getOnPos()).is(ModBlocks.DIGITALLY_CORRUPTED_BLOCK.get())) return 0;
-        return Math.max(0,DimensionPollutionLevels.get(entity.level()) - protection(entity));
+        return Math.max(0, DimensionPollutionLevels.get(entity.level()) - environmentProtection(entity));
     }
 
     /** Actual fluid volume intersection, including shallow flowing water at body edges. */
@@ -49,10 +52,19 @@ public final class PollutionExposure {
     }
 
     public static int environmentLevel(LivingEntity entity) {
-        int level = Math.max(0, DimensionPollutionLevels.get(entity.level()) - protection(entity));
-        if (level == 0) return 0;
-        return entity.level().getBlockState(entity.getOnPos()).is(ModBlocks.DIGITALLY_CORRUPTED_BLOCK.get())
-                || touchesPollutedWater(entity) ? level : 0;
+        int contact = DimensionPollutionLevels.get(entity.level());
+        int sky = entity instanceof ServerPlayer player ? ZenithEvents.crimsonPollution(player) : 0;
+        if (contact == 0 && sky == 0) return 0;
+        int protection = environmentProtection(entity);
+        // The moon, water and blocks supply one shared environmental effect, never extra damage ticks.
+        if (contact > Math.max(sky, protection)
+                && (entity.level().getBlockState(entity.getOnPos()).is(ModBlocks.DIGITALLY_CORRUPTED_BLOCK.get())
+                || touchesPollutedWater(entity))) return contact - protection;
+        return Math.max(0, sky - protection);
+    }
+
+    private static int environmentProtection(LivingEntity entity) {
+        return entity instanceof Player player && PrimeArmorItem.wornPieces(player) == 4 ? 3 : protection(entity);
     }
 
     public static MobEffectInstance externalEffect(MobEffectInstance current) {
@@ -64,9 +76,12 @@ public final class PollutionExposure {
     }
 
     public static int effectiveLevel(LivingEntity entity, MobEffectInstance current) {
+        return Math.max(externalLevel(entity, current), environmentLevel(entity));
+    }
+
+    public static int externalLevel(LivingEntity entity, MobEffectInstance current) {
         MobEffectInstance external = externalEffect(current);
-        int externalLevel = external == null ? 0 : Math.max(0,external.getAmplifier()+1-protection(entity));
-        return Math.max(externalLevel,environmentLevel(entity));
+        return external == null ? 0 : Math.max(0, external.getAmplifier() + 1 - protection(entity));
     }
 
     public static MobEffectInstance blockEffect(int level, int duration, MobEffectInstance external) {

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "item": "mathmaster:fairy_valley_trunk"
+    }
+  ],
+  "result": {
+    "id": "mathmaster:fairy_valley_planks",
+    "count": 4
+  }
+}

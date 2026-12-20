@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "mathmaster:block/digital_portal_frame_stone",
+    "up": "mathmaster:block/digital_portal_frame_stone",
+    "north": "mathmaster:block/digital_portal_frame_top_right",
+    "south": "mathmaster:block/digital_portal_frame_stone",
+    "west": "mathmaster:block/digital_portal_frame_stone",
+    "east": "mathmaster:block/digital_portal_frame_stone",
+    "particle": "mathmaster:block/digital_portal_frame_stone"
+  }
+}

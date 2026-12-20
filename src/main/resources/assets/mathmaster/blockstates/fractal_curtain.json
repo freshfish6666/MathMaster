@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mathmaster:block/fractal_curtain"
+    },
+    "facing=east": {
+      "model": "mathmaster:block/fractal_curtain",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mathmaster:block/fractal_curtain",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mathmaster:block/fractal_curtain",
+      "y": 270
+    }
+  }
+}

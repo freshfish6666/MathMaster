@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "mathmaster:fairy_valley_sapling",
     "mathmaster:collatz_sapling",
     "mathmaster:purple_collatz_sapling",
     "mathmaster:blue_collatz_sapling"

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "mathmaster:block/fairy_valley/trunk_fairy",
+    "end": "mathmaster:block/fairy_valley/end_fairy"
+  }
+}

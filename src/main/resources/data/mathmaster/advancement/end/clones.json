@@ -1,0 +1,53 @@
+{
+  "parent": "mathmaster:end/hall",
+  "display": {
+    "icon": {
+      "id": "minecraft:spawner"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.end.clones.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.end.clones.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "clone_1": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "mathmaster:four_clone_1"
+        }
+      }
+    },
+    "clone_2": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "mathmaster:four_clone_2"
+        }
+      }
+    },
+    "clone_3": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "mathmaster:four_clone_3"
+        }
+      }
+    },
+    "clone_4": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "mathmaster:four_clone_4"
+        }
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

@@ -1,0 +1,6 @@
+{
+  "sound_event": "mathmaster:jukebox.fourier_decomposition",
+  "description": {"translate": "jukebox_song.mathmaster.fourier_decomposition"},
+  "length_in_seconds": 5.0,
+  "comparator_output": 0
+}

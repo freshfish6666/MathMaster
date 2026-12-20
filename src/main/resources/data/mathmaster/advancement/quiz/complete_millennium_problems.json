@@ -1,5 +1,5 @@
 {
-  "parent": "mathmaster:quiz/root",
+  "parent": "mathmaster:quiz/complete_advanced",
   "display": {
     "icon": {
       "id": "mathmaster:millennium_problems_math"

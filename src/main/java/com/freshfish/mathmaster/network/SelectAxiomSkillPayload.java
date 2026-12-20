@@ -38,10 +38,25 @@ public record SelectAxiomSkillPayload(String axiomId) implements CustomPacketPay
 
     private static void handle(SelectAxiomSkillPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player)) {
+            if (!(context.player() instanceof ServerPlayer player)
+                    || com.freshfish.mathmaster.dimension.MirrorCurse.locked(player)
+                    || com.freshfish.mathmaster.dimension.CourtAudience.watching(player)
+                    || com.freshfish.mathmaster.entity.CityHuskFinale.watching(player)) {
                 return;
             }
             AxiomDefinition axiom;
+            if (com.freshfish.mathmaster.axiom.GeometricPrism.SKILL_ID.equals(payload.axiomId)) {
+                if (!com.freshfish.mathmaster.axiom.GeometricPrism.isEquipped(player)) return;
+                AdditionCommutativitySkill.cancel(player, false);
+                AdditiveInverseSkill.cancel(player, false);
+                PlayfairAxiomSkill.cancel(player, false);
+                GeodesicSkill.cancel(player);
+                com.freshfish.mathmaster.axiom.ReturnSkill.cancel(player);
+                com.freshfish.mathmaster.axiom.GeometricPrism.setSelected(player, true);
+                player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                        "message.mathmaster.axiom.selected", com.freshfish.mathmaster.axiom.GeometricPrism.skillName(payload.axiomId)), true);
+                return;
+            }
             try {
                 axiom = AxiomDefinition.byId(ResourceLocation.parse(payload.axiomId)).orElse(null);
             } catch (IllegalArgumentException | ResourceLocationException ignored) {
@@ -50,8 +65,12 @@ public record SelectAxiomSkillPayload(String axiomId) implements CustomPacketPay
             if (axiom == null || !axiom.isActive()) {
                 return;
             }
+            if (com.freshfish.mathmaster.axiom.GeometricPrism.isGeometry(axiom)
+                    && com.freshfish.mathmaster.axiom.GeometricPrism.isEquipped(player)) return;
             EquippedAxiomCase.find(player).ifPresent(caseStack -> {
                 if (AxiomCaseItem.getAxioms(caseStack).contains(axiom)) {
+                    com.freshfish.mathmaster.axiom.GeometricPrism.setSelected(player, false);
+                    com.freshfish.mathmaster.axiom.PrismBeamSkill.cancel(player);
                     if (axiom != AxiomDefinition.ADDITION_COMMUTATIVITY) {
                         AdditionCommutativitySkill.cancel(player, false);
                     }

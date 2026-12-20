@@ -1,0 +1,32 @@
+{
+  "parent": "mathmaster:geometry/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_ingot"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.algebra.root.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.algebra.root.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "found_nether_gateway": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "dimension": "minecraft:the_nether",
+            "structures": "mathmaster:ruins/unfinished_nether_gateway"
+          }
+        }
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

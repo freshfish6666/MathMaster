@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "unveiled=false": {
+      "model": "mathmaster:block/fairy_valley/bloom_fairy"
+    },
+    "unveiled=true": {
+      "model": "mathmaster:block/fairy_valley/bloom_unveiled"
+    }
+  }
+}

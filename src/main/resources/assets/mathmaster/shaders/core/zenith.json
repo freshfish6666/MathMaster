@@ -1,0 +1,17 @@
+{
+  "vertex": "position_tex",
+  "fragment": "mathmaster:zenith",
+  "samplers": [{ "name": "Sampler0" }, { "name": "Sampler1" }],
+  "uniforms": [
+    { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1] },
+    { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1] },
+    { "name": "ColorModulator", "type": "float", "count": 4, "values": [1,1,1,1] },
+    { "name": "Disc", "type": "float", "count": 4, "values": [-1,0,0,0] },
+    { "name": "Sole", "type": "float", "count": 4, "values": [0,0,0,0] },
+    { "name": "Mirror", "type": "float", "count": 4, "values": [0,0,0,0] },
+    { "name": "Crimson", "type": "float", "count": 4, "values": [0,0,0,0] },
+    { "name": "Gaze", "type": "float", "count": 4, "values": [0,0,0,0] },
+    { "name": "Suns", "type": "float", "count": 4, "values": [30,0,0,0] },
+    { "name": "Flare", "type": "float", "count": 4, "values": [0,0,0,0] }
+  ]
+}

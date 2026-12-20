@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:digital/valley",
+  "display": {
+    "icon": {
+      "id": "mathmaster:flower_mask"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.digital.flower.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.digital.flower.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

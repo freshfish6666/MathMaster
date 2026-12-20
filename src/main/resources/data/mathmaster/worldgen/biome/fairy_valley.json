@@ -1,0 +1,47 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.72,
+  "downfall": 0.65,
+  "effects": {
+    "sky_color": 11387100,
+    "fog_color": 15778987,
+    "water_color": 4633773,
+    "water_fog_color": 1527129,
+    "grass_color": 11054933,
+    "foliage_color": 13339256
+  },
+  "carvers": {
+    "air": [
+      "mathmaster:digital/tunnels",
+      "mathmaster:digital/rift"
+    ]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["mathmaster:digital/cave_seams", "mathmaster:digital/ores"],
+    [],
+    [
+      "mathmaster:digital/fairy_valley_short_grass",
+      "mathmaster:digital/fairy_valley_tree",
+      "mathmaster:digital/fairy_valley_bloom",
+      "mathmaster:digital/fairy_valley_bell",
+      "mathmaster:digital/fairy_valley_fern"
+    ],
+    []
+  ],
+  "spawners": {
+    "creature": [
+      { "type": "mathmaster:fairy_valley_tank", "weight": 14, "minCount": 2, "maxCount": 2 },
+      { "type": "mathmaster:fairy_spider_tank", "weight": 3, "minCount": 2, "maxCount": 2 },
+      { "type": "mathmaster:fairy_qxq", "weight": 6, "minCount": 2, "maxCount": 2 },
+      { "type": "mathmaster:fairy_flower", "weight": 4, "minCount": 1, "maxCount": 1 }
+    ]
+  },
+  "spawn_costs": {}
+}

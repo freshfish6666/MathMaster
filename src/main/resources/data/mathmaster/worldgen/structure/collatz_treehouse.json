@@ -1,0 +1,7 @@
+{
+  "type": "mathmaster:collatz_treehouse",
+  "biomes": "mathmaster:collatz_forest",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

@@ -1,5 +1,5 @@
 {
-  "parent": "mathmaster:insight/mirror_mirror",
+  "parent": "mathmaster:insight/first",
   "display": {
     "icon": {
       "id": "mathmaster:lingxu_mirror"

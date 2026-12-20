@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "front": "mathmaster:block/luoshu_developing_table_front",
+    "side": "mathmaster:block/luoshu_developing_table_side",
+    "top": "mathmaster:block/luoshu_developing_table_top",
+    "bottom": "minecraft:block/dark_oak_planks"
+  }
+}

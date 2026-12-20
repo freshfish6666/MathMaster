@@ -1,7 +1,7 @@
 {
   "display": {
     "icon": {
-      "id": "mathmaster:elementary_grade_2_math"
+      "id": "minecraft:bookshelf"
     },
     "title": {
       "translate": "advancements.mathmaster.quiz.root.title"
@@ -10,7 +10,7 @@
       "translate": "advancements.mathmaster.quiz.root.description"
     },
     "background": "minecraft:textures/gui/advancements/backgrounds/stone.png",
-    "show_toast": false,
+    "show_toast": true,
     "announce_to_chat": false
   },
   "criteria": {

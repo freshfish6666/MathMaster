@@ -112,6 +112,15 @@ public final class GeodesicMovement {
     }
 
     public static Result sweep(Player player, Vec3 desired) {
+        return sweep(player, desired, true);
+    }
+
+    /** The photo dash shares the full-body and world-limit checks, but can cross enemies. */
+    public static Result sweepBlocks(Player player, Vec3 desired) {
+        return sweep(player, desired, false);
+    }
+
+    private static Result sweep(Player player, Vec3 desired, boolean includeLiving) {
         if (!Double.isFinite(desired.lengthSqr())) {
             return new Result(Vec3.ZERO, true);
         }
@@ -130,10 +139,12 @@ public final class GeodesicMovement {
                 fraction = Math.min(fraction, hit(center, desired, obstacle.inflate(halfX, halfY, halfZ)));
             }
         }
-        for (var entity : player.level().getEntities(player, path,
-                entity -> entity instanceof LivingEntity living && living.isAlive() && !living.isSpectator())) {
-            fraction = Math.min(fraction,
-                    hit(center, desired, entity.getBoundingBox().inflate(halfX, halfY, halfZ)));
+        if (includeLiving) {
+            for (var entity : player.level().getEntities(player, path,
+                    entity -> entity instanceof LivingEntity living && living.isAlive() && !living.isSpectator())) {
+                fraction = Math.min(fraction,
+                        hit(center, desired, entity.getBoundingBox().inflate(halfX, halfY, halfZ)));
+            }
         }
 
         // An unloaded chunk and the world limits are obstacles, never a reason to load terrain mid-flight.

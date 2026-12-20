@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "mathmaster:returning_court",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 24,
+    "separation": 23,
+    "salt": 40972561
+  }
+}

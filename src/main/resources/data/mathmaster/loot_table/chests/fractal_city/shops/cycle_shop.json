@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "mathmaster:chests/fractal_city/shops/cycle_shop",
+  "pools": [
+    {
+      "name": "stock",
+      "rolls": {"type": "minecraft:uniform", "min": 1, "max": 3},
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:chain",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:copper_ingot",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 4}}]
+        }
+      ]
+    },
+    {
+      "name": "iron_tool",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.25}],
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:iron_pickaxe"},
+        {"type": "minecraft:item", "name": "minecraft:iron_axe"},
+        {"type": "minecraft:item", "name": "minecraft:iron_shovel"},
+        {"type": "minecraft:item", "name": "minecraft:iron_hoe"}
+      ]
+    },
+    {
+      "name": "lingxu_ingot",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.1}],
+      "entries": [{"type": "minecraft:item", "name": "mathmaster:lingxu_ingot"}]
+    }
+  ]
+}

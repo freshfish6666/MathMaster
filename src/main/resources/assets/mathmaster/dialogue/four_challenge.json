@@ -1,0 +1,111 @@
+{
+  "format": 1,
+  "title": "dialogue.mathmaster.four.title",
+  "start": "greeting",
+  "actors": {
+    "portrait": {
+      "kind": "image",
+      "resource": "mathmaster:textures/gui/dialogue/four_concept.png",
+      "width": 1024,
+      "height": 576,
+      "u": 285,
+      "region_width": 435,
+      "region_height": 569
+    },
+    "player": {
+      "kind": "player"
+    }
+  },
+  "nodes": [
+    {
+      "id": "greeting",
+      "speaker": "entity.mathmaster.four",
+      "actor": "portrait",
+      "text": "dialogue.mathmaster.four.greeting",
+      "choices": [
+        { "text": "dialogue.mathmaster.four.ask_identity", "next": "ask_identity" },
+        { "text": "dialogue.mathmaster.four.ask_dimension", "next": "ask_dimension" },
+        { "text": "dialogue.mathmaster.four.ask_challenge", "next": "ask_challenge" }
+      ]
+    },
+    {
+      "id": "ask_identity",
+      "speaker": "$player",
+      "actor": "player",
+      "text": "dialogue.mathmaster.four.ask_identity",
+      "next": "identity"
+    },
+    {
+      "id": "identity",
+      "speaker": "entity.mathmaster.four",
+      "actor": "portrait",
+      "text": "dialogue.mathmaster.four.identity",
+      "next": "questions"
+    },
+    {
+      "id": "ask_dimension",
+      "speaker": "$player",
+      "actor": "player",
+      "text": "dialogue.mathmaster.four.ask_dimension",
+      "next": "dimension"
+    },
+    {
+      "id": "dimension",
+      "speaker": "entity.mathmaster.four",
+      "actor": "portrait",
+      "text": "dialogue.mathmaster.four.dimension",
+      "next": "questions"
+    },
+    {
+      "id": "ask_challenge",
+      "speaker": "$player",
+      "actor": "player",
+      "text": "dialogue.mathmaster.four.ask_challenge",
+      "next": "challenge"
+    },
+    {
+      "id": "challenge",
+      "speaker": "entity.mathmaster.four",
+      "actor": "portrait",
+      "text": "dialogue.mathmaster.four.challenge",
+      "choices": [
+        { "text": "dialogue.mathmaster.four.submit", "next": "begin" },
+        { "text": "dialogue.mathmaster.four.return", "next": "questions" }
+      ]
+    },
+    {
+      "id": "missing",
+      "speaker": "entity.mathmaster.four",
+      "actor": "portrait",
+      "text": "dialogue.mathmaster.four.missing",
+      "choices": [
+        { "text": "dialogue.mathmaster.four.submit", "next": "begin" },
+        { "text": "dialogue.mathmaster.four.return", "next": "questions" }
+      ]
+    },
+    {
+      "id": "unavailable",
+      "speaker": "entity.mathmaster.four",
+      "actor": "portrait",
+      "text": "dialogue.mathmaster.four.unavailable",
+      "next": "questions"
+    },
+    {
+      "id": "questions",
+      "speaker": "entity.mathmaster.four",
+      "actor": "portrait",
+      "text": "dialogue.mathmaster.four.questions",
+      "choices": [
+        { "text": "dialogue.mathmaster.four.ask_identity", "next": "ask_identity" },
+        { "text": "dialogue.mathmaster.four.ask_dimension", "next": "ask_dimension" },
+        { "text": "dialogue.mathmaster.four.ask_challenge", "next": "ask_challenge" }
+      ]
+    },
+    {
+      "id": "begin",
+      "speaker": "entity.mathmaster.four",
+      "actor": "portrait",
+      "text": "dialogue.mathmaster.four.begin"
+    }
+  ]
+}

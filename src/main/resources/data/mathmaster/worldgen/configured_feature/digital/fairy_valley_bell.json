@@ -1,0 +1,11 @@
+{
+  "type": "mathmaster:fairy_valley_patch",
+  "config": {
+    "to_place": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "mathmaster:fairy_valley_bell"
+      }
+    }
+  }
+}

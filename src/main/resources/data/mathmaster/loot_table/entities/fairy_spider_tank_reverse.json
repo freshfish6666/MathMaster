@@ -1,0 +1,62 @@
+{
+  "type": "minecraft:entity",
+  "random_sequence": "mathmaster:entities/fairy_spider_tank_reverse",
+  "pools": [
+    {
+      "name": "iron_nugget",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.8}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_nugget",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 2, "max": 5}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "redstone",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.4}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:redstone",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 1, "max": 3}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "probability_core",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.2}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:probability_core"
+        }
+      ]
+    },
+    {
+      "name": "iron_ingot",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.15}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot"
+        }
+      ]
+    }
+  ]
+}

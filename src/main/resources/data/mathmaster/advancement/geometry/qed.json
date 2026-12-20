@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:geometry/summon",
+  "display": {
+    "icon": {
+      "id": "mathmaster:geometric_prism"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.geometry.qed.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.geometry.qed.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

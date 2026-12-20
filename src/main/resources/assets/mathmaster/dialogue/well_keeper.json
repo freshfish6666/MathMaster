@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "title": "entity.mathmaster.well_keeper",
+  "start": "first",
+  "actors": {
+    "keeper": { "kind": "entity", "resource": "mathmaster:well_keeper" },
+    "player": { "kind": "player" }
+  },
+  "nodes": [
+    {
+      "id": "first",
+      "actor": "keeper",
+      "speaker": "entity.mathmaster.well_keeper",
+      "text": "dialogue.mathmaster.well_keeper.first",
+      "choices": [
+        { "text": "dialogue.mathmaster.well_keeper.ask_who", "next": "who" },
+        { "text": "dialogue.mathmaster.well_keeper.ask_gate", "next": "gate" }
+      ]
+    },
+    {
+      "id": "who",
+      "actor": "keeper",
+      "speaker": "entity.mathmaster.well_keeper",
+      "text": "dialogue.mathmaster.well_keeper.who"
+    },
+    {
+      "id": "gate",
+      "actor": "keeper",
+      "speaker": "entity.mathmaster.well_keeper",
+      "text": "dialogue.mathmaster.well_keeper.gate"
+    },
+    {
+      "id": "complete",
+      "actor": "keeper",
+      "speaker": "entity.mathmaster.well_keeper",
+      "text": "dialogue.mathmaster.well_keeper.complete",
+      "next": "silence"
+    },
+    {
+      "id": "silence",
+      "actor": "player",
+      "speaker": "$player",
+      "text": "dialogue.mathmaster.well_keeper.silence"
+    }
+  ]
+}

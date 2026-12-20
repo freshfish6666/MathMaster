@@ -1,5 +1,6 @@
 package com.freshfish.mathmaster.menu;
 
+import com.freshfish.mathmaster.advancement.MathAdvancements;
 import com.freshfish.mathmaster.axiom.AxiomDefinition;
 import com.freshfish.mathmaster.block.entity.AxiomDeductionTableBlockEntity;
 import com.freshfish.mathmaster.init.ModBlocks;
@@ -97,7 +98,7 @@ public final class AxiomDeductionMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player player, int id) {
         AxiomDefinition[] axioms = AxiomDefinition.values();
-        if (!(player instanceof ServerPlayer) || id < 0 || id >= axioms.length || !this.stillValid(player)) {
+        if (!(player instanceof ServerPlayer serverPlayer) || id < 0 || id >= axioms.length || !this.stillValid(player)) {
             return false;
         }
 
@@ -106,7 +107,8 @@ public final class AxiomDeductionMenu extends AbstractContainerMenu {
             return false;
         }
 
-        StudyNoteItem.setAxiom(this.getNote(), axiom, this.getNoteLevel());
+        int noteLevel = this.getNoteLevel();
+        StudyNoteItem.setAxiom(this.getNote(), axiom, noteLevel);
         this.getMaterial().shrink(1);
         this.container.setChanged();
         this.broadcastChanges();
@@ -118,6 +120,7 @@ public final class AxiomDeductionMenu extends AbstractContainerMenu {
                 0.8F,
                 1.1F
         ));
+        if (noteLevel == 5) MathAdvancements.award(serverPlayer, "axiom/mastery");
         return true;
     }
 

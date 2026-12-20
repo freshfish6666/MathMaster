@@ -1,6 +1,7 @@
 package com.freshfish.mathmaster.client;
 
 import com.freshfish.mathmaster.network.SelfInsightPayload;
+import com.freshfish.mathmaster.pollution.DigitalPollutionData;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -83,12 +84,15 @@ public final class SelfInsightScreen extends Screen {
                 );
         graphics.drawCenteredString(font, experience, centerX, top + 102, 0xFFB8D8FF);
 
-        int pollutionColor = pollutionColor(snapshot.pollution());
+        int capacity = DigitalPollutionMeterHud.capacity();
+        int pollution = Math.clamp(snapshot.pollution(), 0, capacity);
+        int pollutionColor = DigitalPollutionMeterHud.readingColor(pollution, capacity);
         graphics.drawCenteredString(
                 font,
                 Component.translatable(
                         "screen.mathmaster.self_insight.pollution",
-                        snapshot.pollution()
+                        pollution,
+                        capacity
                 ),
                 centerX,
                 top + 126,
@@ -99,25 +103,18 @@ public final class SelfInsightScreen extends Screen {
         int barTop = top + 141;
         graphics.fill(barLeft - 1, barTop - 1, barRight + 1, barTop + 7, 0xFF08080A);
         graphics.fill(barLeft, barTop, barRight, barTop + 6, 0xFF302C32);
-        int filled = (barRight - barLeft) * Math.max(0, Math.min(100, snapshot.pollution())) / 100;
+        int filled = (barRight - barLeft) * pollution / capacity;
         if (filled > 0) {
             graphics.fill(barLeft, barTop, barLeft + filled, barTop + 6, pollutionColor);
         }
+        if (capacity > DigitalPollutionData.MAX_VALUE) {
+            int mark = barLeft + (barRight - barLeft) * DigitalPollutionData.MAX_VALUE / capacity;
+            graphics.fill(mark, barTop - 2, mark + 1, barTop + 7, 0xFFF2DBFF);
+            String label = Integer.toString(DigitalPollutionData.MAX_VALUE);
+            graphics.drawString(font, label, mark - font.width(label) / 2, barTop + 8, 0xFFD2BCE4, false);
+        }
 
         super.render(graphics, mouseX, mouseY, partialTick);
-    }
-
-    private static int pollutionColor(int pollution) {
-        if (pollution >= 75) {
-            return 0xFFFF5555;
-        }
-        if (pollution >= 50) {
-            return 0xFFFF9F32;
-        }
-        if (pollution >= 25) {
-            return 0xFFFFFF55;
-        }
-        return 0xFF55FF88;
     }
 
     @Override

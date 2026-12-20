@@ -56,9 +56,13 @@ public final class GeodesicClientController {
         }
     }
 
+    public static boolean active(Player player) {
+        return level != 0 && player == controlledPlayer;
+    }
+
     /** Replaces vanilla travel only for this client's local player during an authorized flight. */
     public static boolean travel(Player player) {
-        if (level == 0 || player != controlledPlayer) return false;
+        if (!active(player)) return false;
         var result = GeodesicMovement.flyStep(player, level);
         if (result.blocked()) {
             player.displayClientMessage(Component.translatable("message.mathmaster.axiom.geodesic.blocked"), true);

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": { "item": "mathmaster:corona_shard" }
+  },
+  "pattern": ["SSS", "SSS", "SSS"],
+  "result": {
+    "id": "mathmaster:corona_crystal",
+    "count": 1
+  }
+}

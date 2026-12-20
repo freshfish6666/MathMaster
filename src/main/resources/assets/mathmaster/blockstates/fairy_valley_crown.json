@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "unveiled=false": {
+      "model": "mathmaster:block/fairy_valley/crown_fairy"
+    },
+    "unveiled=true": [
+      {
+        "model": "mathmaster:block/fairy_valley/crown_unveiled",
+        "weight": 11
+      },
+      {
+        "model": "mathmaster:block/fairy_valley/crown_eye",
+        "weight": 1
+      },
+      {
+        "model": "mathmaster:block/fairy_valley/crown_eye",
+        "y": 90,
+        "weight": 1
+      }
+    ]
+  }
+}

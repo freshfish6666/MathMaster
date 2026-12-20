@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:geometry/offering",
+  "display": {
+    "icon": {
+      "id": "mathmaster:empty_set"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.geometry.bold_idea.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.geometry.bold_idea.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

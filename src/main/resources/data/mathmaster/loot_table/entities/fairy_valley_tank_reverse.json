@@ -1,0 +1,101 @@
+{
+  "type": "minecraft:entity",
+  "random_sequence": "mathmaster:entities/fairy_valley_tank_reverse",
+  "pools": [
+    {
+      "name": "iron_ingot",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 2, "max": 5}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "copper_ingot",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.65}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:copper_ingot",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 2, "max": 4}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "redstone",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.6}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:redstone",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 2, "max": 6}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rotten_flesh",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.8}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:rotten_flesh",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 2, "max": 5}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "probability_core",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.65}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:probability_core",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 1, "max": 2}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mechanical_heart",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.05}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:mechanical_heart"
+        }
+      ]
+    }
+  ]
+}

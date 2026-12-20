@@ -99,14 +99,6 @@ dependencies {
         compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     }
 
-    def madnessCoreApiJar = providers.gradleProperty("madnesscore_compile_jar")
-            .map { file(it) }
-            .getOrElse(file("../MadnessCore/build/libs/madnesscore-1.0.0.jar"))
-    compileOnly files(madnessCoreApiJar)
-    if (providers.gradleProperty("withMadnessCore").orElse("false").get().toBoolean()) {
-        localRuntime files(madnessCoreApiJar)
-    }
-
     compileOnly "maven.modrinth:jade:${jade_version}"
     localRuntime "maven.modrinth:jade:${jade_version}"
 
@@ -147,6 +139,12 @@ def generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 }
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
+
+tasks.named('jar', Jar) {
+    from(rootProject.file('LICENSE')) {
+        into 'META-INF'
+    }
+}
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:add",
+  "argument1": "mathmaster:digital/valley_ground",
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": "mathmaster:digital/forest_relief",
+    "argument2": {
+      "type": "minecraft:y_clamped_gradient",
+      "from_y": 72,
+      "to_y": 88,
+      "from_value": 0,
+      "to_value": 1
+    }
+  }
+}

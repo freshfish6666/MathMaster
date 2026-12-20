@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "material=polished_blackstone_bricks": { "model": "minecraft:block/polished_blackstone_bricks" },
+    "material=waxed_exposed_cut_copper": { "model": "minecraft:block/exposed_cut_copper" },
+    "material=polished_blackstone": { "model": "minecraft:block/polished_blackstone" },
+    "material=waxed_weathered_cut_copper": { "model": "minecraft:block/weathered_cut_copper" },
+    "material=waxed_oxidized_cut_copper": { "model": "minecraft:block/oxidized_cut_copper" },
+    "material=waxed_cut_copper": { "model": "minecraft:block/cut_copper" },
+    "material=chiseled_tuff_bricks": { "model": "minecraft:block/chiseled_tuff_bricks" },
+    "material=deepslate_tiles": { "model": "minecraft:block/deepslate_tiles" },
+    "material=gold_block": { "model": "minecraft:block/gold_block" },
+    "material=tuff_bricks": { "model": "minecraft:block/tuff_bricks" }
+  }
+}

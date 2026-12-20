@@ -1,0 +1,5 @@
+{
+  "type": "mathmaster:digital_relief",
+  "ground": "mathmaster:digital/ground_density",
+  "noise": "mathmaster:digital/relief"
+}

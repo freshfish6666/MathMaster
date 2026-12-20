@@ -27,6 +27,7 @@ public final class GeometryHolderMusicController {
     private static ClientLevel watchedLevel;
     private static GeometryHolderEntity watchedBoss;
     private static long lastNanos;
+    private static int scanDelay;
     private GeometryHolderMusicController() {}
     public static boolean ownsMusic() { return sequence.running(); }
 
@@ -38,19 +39,21 @@ public final class GeometryHolderMusicController {
         lastNanos=now;
         if(mc.level==null || mc.level!=watchedLevel || mc.player==null || !mc.player.isAlive()
                 || mc.options.getSoundSourceVolume(SoundSource.MUSIC)==0 || mc.options.getSoundSourceVolume(SoundSource.MASTER)==0) {
-            sequence.reset();watchedBoss=null;watchedLevel=mc.level;return;
+            sequence.reset();watchedBoss=null;watchedLevel=mc.level;scanDelay=0;return;
         }
+        if(AlgebraCondemnedMusicController.ownsMusic()) { sequence.reset();watchedBoss=null;scanDelay=0;return; }
         if(mc.isPaused()) return;
         boolean inRange=watchedBoss!=null && watchedBoss.distanceToSqr(mc.player)<=48*48;
         boolean defeated=watchedBoss!=null && watchedBoss.clientDeathConfirmed() && inRange;
-        if(watchedBoss==null || watchedBoss.isRemoved() || !watchedBoss.isAlive() || !inRange) {
+        if((watchedBoss==null || watchedBoss.isRemoved() || !watchedBoss.isAlive() || !inRange) && scanDelay-- <= 0) {
+            scanDelay=4;
             GeometryHolderEntity nearest=null;
             double distance=48*48;
             for(var entity:mc.level.entitiesForRendering()) if(entity instanceof GeometryHolderEntity boss && boss.isAlive() && !boss.isRemoved()) {
                 double candidate=boss.distanceToSqr(mc.player);
                 if(candidate<=distance) {nearest=boss;distance=candidate;}
             }
-            if(nearest!=null) {watchedBoss=nearest;inRange=true;defeated=false;}
+            if(nearest!=null) {watchedBoss=nearest;inRange=true;defeated=false;scanDelay=0;}
         }
         boolean active=watchedBoss!=null && !watchedBoss.isRemoved() && watchedBoss.isAlive() && inRange;
         boolean wasPlaying=sequence.running();

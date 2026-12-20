@@ -1,6 +1,14 @@
 {
   "replace": false,
   "values": [
-    "mathmaster:digital_pollution_meter"
+    "mathmaster:digital_pollution_meter",
+    "mathmaster:geometric_prism",
+    "mathmaster:algebra_ring",
+    "mathmaster:celestial_dial",
+    "mathmaster:mechanical_heart",
+    "mathmaster:flower_mask",
+    "mathmaster:mannequin_joint",
+    "mathmaster:old_group_photo",
+    "mathmaster:tenth_slot"
   ]
 }

@@ -2,17 +2,23 @@ package com.freshfish.mathmaster.client;
 
 import com.freshfish.mathmaster.MathMaster;
 import com.freshfish.mathmaster.network.DigitalPollutionMeterPayload;
+import com.freshfish.mathmaster.pollution.DigitalPollutionData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.FastColor;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
 @EventBusSubscriber(modid = MathMaster.MODID, value = Dist.CLIENT)
 public final class DigitalPollutionMeterHud {
     private static final int WIDTH = 76;
     private static final int HEIGHT = 44;
+    private static final int EXPANSION_TICKS = 18;
+    private static final String NOISE_GLYPHS = "0189";
     private static final int[][] DIGIT_SEGMENTS = {
             {1, 1, 1, 1, 1, 1, 0},
             {0, 1, 1, 0, 0, 0, 0},
@@ -27,14 +33,55 @@ public final class DigitalPollutionMeterHud {
     };
 
     private static boolean equipped;
+    private static boolean extendedRangeActive;
     private static int pollution;
+    private static int capacity = DigitalPollutionData.MAX_VALUE;
+    private static int expansionTicks;
+    private static long visualTicks;
 
     private DigitalPollutionMeterHud() {
     }
 
     public static void accept(DigitalPollutionMeterPayload payload) {
+        int nextPollution = Math.clamp(payload.pollution(), 0, capacity);
+        boolean nextExtendedRange = hasExtendedRange(nextPollution, capacity);
+        if (!payload.equipped() || !nextExtendedRange) {
+            expansionTicks = 0;
+        } else if (equipped && !extendedRangeActive) {
+            expansionTicks = EXPANSION_TICKS;
+        }
         equipped = payload.equipped();
-        pollution = Math.max(0, Math.min(99, payload.pollution()));
+        extendedRangeActive = nextExtendedRange;
+        pollution = nextPollution;
+    }
+
+    public static void setCapacity(int value) {
+        capacity = value == DigitalPollutionData.EMPOWERED_MAX_VALUE
+                ? value : DigitalPollutionData.MAX_VALUE;
+    }
+
+    static int capacity() {
+        return capacity;
+    }
+
+    public static int currentPollution() {
+        return pollution;
+    }
+
+    @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        equipped = false;
+        extendedRangeActive = false;
+        pollution = 0;
+        capacity = DigitalPollutionData.MAX_VALUE;
+        expansionTicks = 0;
+        visualTicks = 0L;
+    }
+
+    @SubscribeEvent
+    public static void onClientTick(ClientTickEvent.Post event) {
+        if (equipped) visualTicks++;
+        if (expansionTicks > 0) expansionTicks--;
     }
 
     @SubscribeEvent
@@ -45,23 +92,19 @@ public final class DigitalPollutionMeterHud {
         }
 
         GuiGraphics graphics = event.getGuiGraphics();
-        long ticks = minecraft.level == null ? 0L : minecraft.level.getGameTime();
         int x = graphics.guiWidth() - WIDTH - 8;
         int y = graphics.guiHeight() - HEIGHT - 48;
-        int color = pollutionColor(pollution);
-        boolean highGlitch = pollution >= 75;
-        int jitter = highGlitch && ticks % 13L == 0L ? 1 : 0;
+        int color = readingColor(pollution, capacity);
 
-        drawCasing(graphics, x + jitter, y, color, ticks);
-        drawPollutionValue(graphics, x + 22 + jitter, y + 12, pollution, color);
-        drawNoise(graphics, minecraft, x + jitter, y, color, ticks);
-
-        if (pollution >= 95 && ticks % 40L < 8L) {
-            drawOutOfControlPattern(graphics, x, y, ticks);
-        }
+        drawCasing(graphics, x, y, color);
+        drawCapacityTrack(graphics, x, y, color);
+        drawNoise(graphics, minecraft, x, y, color);
+        if (expansionTicks > 0) drawExpansionWave(graphics, x, y);
+        if (isCritical(pollution, capacity)) drawCriticalBorder(graphics, x, y);
+        drawPollutionValue(graphics, x + 22, y + 12, pollution, color);
     }
 
-    private static void drawCasing(GuiGraphics graphics, int x, int y, int color, long ticks) {
+    private static void drawCasing(GuiGraphics graphics, int x, int y, int color) {
         graphics.fill(x + 3, y + 2, x + WIDTH - 5, y + HEIGHT - 2, 0xC90B0712);
         graphics.fill(x + 1, y + 6, x + WIDTH - 2, y + HEIGHT - 6, 0xC90B0712);
         graphics.fill(x + 6, y + 5, x + WIDTH - 8, y + HEIGHT - 5, 0xE5161024);
@@ -78,12 +121,31 @@ public final class DigitalPollutionMeterHud {
         graphics.fill(x + WIDTH - 4, y + 9, x + WIDTH - 3, y + 27, dimColor);
         graphics.fill(x + WIDTH - 4, y + 31, x + WIDTH - 3, y + HEIGHT - 9, color);
 
-        int scanX = x + 9 + (int) (ticks % (WIDTH - 20));
-        graphics.fill(scanX, y + 7, scanX + 1, y + HEIGHT - 7, 0x2038FFF4);
+        int scanPeriod = 64 - pollution * 48 / DigitalPollutionData.EMPOWERED_MAX_VALUE;
+        int scanX = x + 9 + (int) (visualTicks % scanPeriod) * (WIDTH - 20) / scanPeriod;
+        graphics.fill(scanX, y + 9, scanX + 1, y + 32, 0x25000000 | (color & 0x00FFFFFF));
         graphics.fill(x + 8, y + 7, x + 13, y + 8, 0xFF38D8D1);
         graphics.fill(x + 11, y + 7, x + 12, y + 11, 0xFF38D8D1);
-        graphics.fill(x + WIDTH - 15, y + HEIGHT - 11, x + WIDTH - 9, y + HEIGHT - 10, 0xFF38D8D1);
-        graphics.fill(x + WIDTH - 12, y + HEIGHT - 13, x + WIDTH - 11, y + HEIGHT - 9, 0xFF38D8D1);
+    }
+
+    private static void drawCapacityTrack(GuiGraphics graphics, int x, int y, int color) {
+        int left = x + 11;
+        int right = x + WIDTH - 11;
+        int top = y + 34;
+        int filled = left + (right - left) * pollution / capacity;
+        graphics.fill(left, top, right, top + 2, 0xFF302639);
+        boolean extended = capacity > DigitalPollutionData.MAX_VALUE;
+        int mark = left + (right - left) * DigitalPollutionData.MAX_VALUE / capacity;
+        boolean expanded = hasExtendedRange(pollution, capacity);
+        if (extended) {
+            graphics.fill(mark, top, right, top + 2, expanded ? 0xFF70449A : 0xFF332242);
+        }
+        if (filled > left) {
+            graphics.fill(left, top, filled, top + 2, color);
+        }
+        if (extended) {
+            graphics.fill(mark, top - 1, mark + 1, top + 3, expanded ? 0xFFF6C9FF : 0xFF887094);
+        }
     }
 
     private static void drawPollutionValue(GuiGraphics graphics, int x, int y, int value, int color) {
@@ -114,47 +176,57 @@ public final class DigitalPollutionMeterHud {
             Minecraft minecraft,
             int x,
             int y,
-            int color,
-            long ticks
+            int color
     ) {
-        int count = 2 + pollution / 18;
-        String glyphs = "0189";
+        int count = pollution < DigitalPollutionData.MAX_VALUE
+                ? pollution / 28 : 4 + (pollution - DigitalPollutionData.MAX_VALUE) / 10;
+        long frame = visualTicks / Math.max(2, 8 - pollution / 22);
         for (int i = 0; i < count; i++) {
-            long seed = ticks / Math.max(2, 8 - pollution / 18) * 31L + i * 47L + pollution * 13L;
-            int gx = x + 7 + (int) Math.floorMod(seed * 17L, WIDTH - 17);
-            int gy = y + 5 + (int) Math.floorMod(seed * 7L, HEIGHT - 14);
-            char glyph = glyphs.charAt((int) Math.floorMod(seed, glyphs.length()));
+            long seed = frame * 31L + i * 47L + pollution * 13L;
+            int side = i % 2 == 0 ? 8 : WIDTH - 19;
+            int gx = x + side + Math.floorMod(seed * 17L, 6);
+            int gy = y + 10 + Math.floorMod(seed * 7L, 15);
+            char glyph = NOISE_GLYPHS.charAt(Math.floorMod(seed, NOISE_GLYPHS.length()));
             graphics.drawString(minecraft.font, Character.toString(glyph), gx, gy, (color & 0x00FFFFFF) | 0x55000000, false);
         }
     }
 
-    private static void drawOutOfControlPattern(GuiGraphics graphics, int x, int y, long ticks) {
-        int pulse = ticks % 4L < 2L ? 0xE8FF1018 : 0xB0B5000A;
+    private static void drawExpansionWave(GuiGraphics graphics, int x, int y) {
+        int elapsed = EXPANSION_TICKS - expansionTicks;
+        int waveX = x + 11 + elapsed * (WIDTH - 25) / (EXPANSION_TICKS - 1);
+        int alpha = 35 + 115 * expansionTicks / EXPANSION_TICKS;
+        graphics.fill(Math.max(x + 10, waveX - 5), y + 9, waveX, y + 36,
+                (alpha / 2 << 24) | 0xB748FF);
+        graphics.fill(waveX, y + 9, waveX + 2, y + 36, (alpha << 24) | 0xE49AFF);
+    }
+
+    private static void drawCriticalBorder(GuiGraphics graphics, int x, int y) {
+        int alpha = 80 + (int) (110.0D * (0.5D + 0.5D * Math.cos(visualTicks * Math.PI / 11.0D)));
+        int pulse = (alpha << 24) | 0xFF1828;
         graphics.fill(x + 1, y + 1, x + WIDTH - 1, y + 3, pulse);
         graphics.fill(x + 1, y + HEIGHT - 3, x + WIDTH - 1, y + HEIGHT - 1, pulse);
         graphics.fill(x + 1, y + 1, x + 3, y + HEIGHT - 1, pulse);
         graphics.fill(x + WIDTH - 3, y + 1, x + WIDTH - 1, y + HEIGHT - 1, pulse);
-        for (int i = 0; i < 6; i++) {
-            int px = x + 8 + i * 11;
-            graphics.fill(px, y + 6, px + 2, y + 12, pulse);
-            graphics.fill(x + WIDTH - 10 - i * 10, y + HEIGHT - 12, x + WIDTH - 8 - i * 10, y + HEIGHT - 6, pulse);
-        }
-        graphics.fill(x + 9, y + HEIGHT / 2, x + WIDTH - 9, y + HEIGHT / 2 + 1, 0xA0FF0000);
     }
 
-    private static int pollutionColor(int value) {
-        if (value >= 95) {
-            return 0xFFFF1824;
+    static boolean isCritical(int value, int limit) {
+        return limit - value <= DigitalPollutionData.CRITICAL_REMAINING;
+    }
+
+    private static boolean hasExtendedRange(int value, int limit) {
+        return limit > DigitalPollutionData.MAX_VALUE && value >= DigitalPollutionData.MAX_VALUE;
+    }
+
+    static int readingColor(int value, int limit) {
+        if (isCritical(value, limit)) return 0xFFFF4F58;
+        if (hasExtendedRange(value, limit)) {
+            float progress = (float) (value - DigitalPollutionData.MAX_VALUE)
+                    / (limit - DigitalPollutionData.MAX_VALUE - DigitalPollutionData.CRITICAL_REMAINING);
+            return FastColor.ARGB32.lerp(progress, 0xFFC88CFF, 0xFFF25A8F);
         }
-        if (value >= 75) {
-            return 0xFFE23B31;
-        }
-        if (value >= 50) {
-            return 0xFFFF8A28;
-        }
-        if (value >= 25) {
-            return 0xFFF4D44D;
-        }
-        return 0xFF58DF91;
+        float progress = (float) value / (DigitalPollutionData.MAX_VALUE - 1);
+        return progress < 0.5F
+                ? FastColor.ARGB32.lerp(progress * 2.0F, 0xFF58DF91, 0xFFF4D44D)
+                : FastColor.ARGB32.lerp(progress * 2.0F - 1.0F, 0xFFF4D44D, 0xFFFF8328);
     }
 }

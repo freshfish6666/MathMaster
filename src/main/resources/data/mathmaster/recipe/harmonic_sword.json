@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["P", "H", "S"],
+  "key": {
+    "P": {"item": "mathmaster:prime_block"},
+    "H": {"item": "mathmaster:harmonic_core"},
+    "S": {"item": "minecraft:stick"}
+  },
+  "result": {"id": "mathmaster:harmonic_sword"}
+}

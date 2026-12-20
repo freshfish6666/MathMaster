@@ -1,0 +1,25 @@
+{
+  "type": "mathmaster:wasteland_chest_fallback",
+  "supplies": {
+    "mathmaster:chests/wasteland_ruins/survey_tools": {
+      "minecraft:iron_ingot": {"min_inclusive": 1, "max_inclusive": 2},
+      "minecraft:torch": {"min_inclusive": 4, "max_inclusive": 8}
+    },
+    "mathmaster:chests/wasteland_ruins/survey_charts": {
+      "minecraft:paper": {"min_inclusive": 3, "max_inclusive": 6},
+      "minecraft:book": {"min_inclusive": 1, "max_inclusive": 2}
+    },
+    "mathmaster:chests/wasteland_ruins/cistern_maintenance": {
+      "minecraft:coal": {"min_inclusive": 3, "max_inclusive": 6},
+      "minecraft:iron_ingot": {"min_inclusive": 1, "max_inclusive": 2}
+    },
+    "mathmaster:chests/wasteland_ruins/tower_watch": {
+      "minecraft:torch": {"min_inclusive": 4, "max_inclusive": 8},
+      "minecraft:arrow": {"min_inclusive": 4, "max_inclusive": 8}
+    },
+    "mathmaster:chests/wasteland_ruins/tower_spares": {
+      "mathmaster:lingxu_nugget": {"min_inclusive": 1, "max_inclusive": 3},
+      "minecraft:torch": {"min_inclusive": 4, "max_inclusive": 8}
+    }
+  }
+}

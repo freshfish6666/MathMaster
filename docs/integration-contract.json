@@ -36,16 +36,7 @@
       "validation": "server"
     }
   },
-  "optional_integrations": {
-    "madnesscore": {
-      "version_range": "[1.0.0,2.0.0)",
-      "bridge": "com.freshfish.mathmaster.compat.madnesscore.MadnessCoreIntegration",
-      "authority": "server",
-      "metric_source": "mathmaster:quiz_system",
-      "authority_source": "mathmaster:progression",
-      "migration": "none"
-    }
-  },
+  "optional_integrations": {},
   "internal_packages": [
     "com.freshfish.mathmaster.intellect",
     "com.freshfish.mathmaster.intelligence",

@@ -1,0 +1,118 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "mathmaster:chests/returning_court/sun",
+  "pools": [
+    {
+      "name": "golden_apple",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 1, "max": 2}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "golden_carrot",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.75}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_carrot",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 6, "max": 12}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cooked_beef",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:cooked_beef",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 6, "max": 10}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "gold_ingot",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.65}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 3, "max": 6}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lingxu_nugget",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.6}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:lingxu_nugget",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 4, "max": 8}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "experience_bottle",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.45}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:experience_bottle",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 4, "max": 8}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "enchanted_golden_apple",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.03}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:enchanted_golden_apple"
+        }
+      ]
+    }
+  ]
+}

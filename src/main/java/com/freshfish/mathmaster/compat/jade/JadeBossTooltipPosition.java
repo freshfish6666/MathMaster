@@ -1,6 +1,9 @@
 package com.freshfish.mathmaster.compat.jade;
 
 import com.freshfish.mathmaster.entity.GeometryHolderEntity;
+import com.freshfish.mathmaster.entity.AlgebraCondemnedEntity;
+import com.freshfish.mathmaster.entity.FourEntity;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.neoforged.bus.api.EventPriority;
@@ -23,7 +26,8 @@ final class JadeBossTooltipPosition {
             var mc = Minecraft.getInstance();
             if (position.frame != gui || mc.level == null || mc.screen != null || mc.options.hideGui) return false;
             if (accessor instanceof EntityAccessor entityAccessor
-                    && entityAccessor.getEntity() instanceof GeometryHolderEntity holder) {
+                    && isCustomBoss(entityAccessor.getEntity())) {
+                var holder = entityAccessor.getEntity();
                 var box = rect.rect;
                 // Jade translates to rect.rect before applying its own scale; these are already GUI pixels.
                 box.setY(position.layout.tooltipY(holder.getUUID(), box.getX(), box.getY(), box.getWidth(), box.getHeight()));
@@ -40,10 +44,10 @@ final class JadeBossTooltipPosition {
     private void recordBar(CustomizeGuiOverlayEvent.BossEventProgress event) {
         var mc = Minecraft.getInstance();
         if (frame != event.getGuiGraphics() || mc.level == null) return;
-        GeometryHolderEntity holder = null;
+        Entity holder = null;
         for (var entity : mc.level.entitiesForRendering()) {
-            if (entity instanceof GeometryHolderEntity boss && boss.getUUID().equals(event.getBossEvent().getId())) {
-                holder = boss;
+            if (isCustomBoss(entity) && entity.getUUID().equals(event.getBossEvent().getId())) {
+                holder = entity;
                 break;
             }
         }
@@ -57,5 +61,8 @@ final class JadeBossTooltipPosition {
         int center = frame.guiWidth() / 2;
         layout.addBar(center - halfWidth, event.getY() - 9, center + halfWidth,
                 event.getY() + (holder == null ? 5 : 28), holder == null ? null : holder.getUUID());
+    }
+    private static boolean isCustomBoss(Entity entity) {
+        return entity instanceof GeometryHolderEntity || entity instanceof AlgebraCondemnedEntity || entity instanceof FourEntity;
     }
 }

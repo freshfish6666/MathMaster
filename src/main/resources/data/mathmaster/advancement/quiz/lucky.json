@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:quiz/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:rabbit_foot"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.quiz.lucky.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.quiz.lucky.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

@@ -1,0 +1,27 @@
+{
+  "parent": "mathmaster:axiom/review",
+  "display": {
+    "icon": {
+      "id": "mathmaster:axiom_deduction_table"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.axiom.table.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.axiom.table.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "mathmaster:axiom_deduction_table"
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

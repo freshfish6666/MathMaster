@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mathmaster:item/celestial_dial"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "mathmaster:dial_phase": 0.5
+      },
+      "model": "mathmaster:item/celestial_dial_sun"
+    },
+    {
+      "predicate": {
+        "mathmaster:dial_phase": 1
+      },
+      "model": "mathmaster:item/celestial_dial_moon"
+    }
+  ]
+}

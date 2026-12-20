@@ -2,8 +2,13 @@
   "replace": false,
   "values": [
     "mathmaster:lingxu_block",
+    "mathmaster:digital_portal_frame",
     "mathmaster:n_altar",
+    "mathmaster:z_altar",
     "mathmaster:prime_block",
-    "mathmaster:geometry_altar"
+    "mathmaster:well_gilt",
+    "mathmaster:geometry_altar",
+    "mathmaster:digitally_polluted_end_stone",
+    "mathmaster:distribution_imprinter"
   ]
 }

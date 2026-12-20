@@ -1,0 +1,11 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "mathmaster:font/developing_table_sign.png",
+      "height": 28,
+      "ascent": 11,
+      "chars": ["<o>"]
+    }
+  ]
+}

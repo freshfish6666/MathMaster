@@ -1,0 +1,104 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mathmaster:item/subterranean_compass"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "mathmaster:well_bearing": 0.0625
+      },
+      "model": "mathmaster:item/subterranean_compass_00"
+    },
+    {
+      "predicate": {
+        "mathmaster:well_bearing": 0.125
+      },
+      "model": "mathmaster:item/subterranean_compass_01"
+    },
+    {
+      "predicate": {
+        "mathmaster:well_bearing": 0.1875
+      },
+      "model": "mathmaster:item/subterranean_compass_02"
+    },
+    {
+      "predicate": {
+        "mathmaster:well_bearing": 0.25
+      },
+      "model": "mathmaster:item/subterranean_compass_03"
+    },
+    {
+      "predicate": {
+        "mathmaster:well_bearing": 0.3125
+      },
+      "model": "mathmaster:item/subterranean_compass_04"
+    },
+    {
+      "predicate": {
+        "mathmaster:well_bearing": 0.375
+      },
+      "model": "mathmaster:item/subterranean_compass_05"
+    },
+    {
+      "predicate": {
+        "mathmaster:well_bearing": 0.4375
+      },
+      "model": "mathmaster:item/subterranean_compass_06"
+    },
+    {
+      "predicate": {
+        "mathmaster:well_bearing": 0.5
+      },
+      "model": "mathmaster:item/subterranean_compass_07"
+    },
+    {
+      "predicate": {
+        "mathmaster:well_bearing": 0.5625
+      },
+      "model": "mathmaster:item/subterranean_compass_08"
+    },
+    {
+      "predicate": {
+        "mathmaster:well_bearing": 0.625
+      },
+      "model": "mathmaster:item/subterranean_compass_09"
+    },
+    {
+      "predicate": {
+        "mathmaster:well_bearing": 0.6875
+      },
+      "model": "mathmaster:item/subterranean_compass_10"
+    },
+    {
+      "predicate": {
+        "mathmaster:well_bearing": 0.75
+      },
+      "model": "mathmaster:item/subterranean_compass_11"
+    },
+    {
+      "predicate": {
+        "mathmaster:well_bearing": 0.8125
+      },
+      "model": "mathmaster:item/subterranean_compass_12"
+    },
+    {
+      "predicate": {
+        "mathmaster:well_bearing": 0.875
+      },
+      "model": "mathmaster:item/subterranean_compass_13"
+    },
+    {
+      "predicate": {
+        "mathmaster:well_bearing": 0.9375
+      },
+      "model": "mathmaster:item/subterranean_compass_14"
+    },
+    {
+      "predicate": {
+        "mathmaster:well_bearing": 1.0
+      },
+      "model": "mathmaster:item/subterranean_compass_15"
+    }
+  ]
+}

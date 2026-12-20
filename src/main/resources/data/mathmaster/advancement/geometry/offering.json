@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:geometry/attention",
+  "display": {
+    "icon": {
+      "id": "mathmaster:collatz_fruit"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.geometry.offering.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.geometry.offering.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

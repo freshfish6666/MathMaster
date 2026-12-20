@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "mathmaster:chests/fractal_city/station_luggage",
+  "pools": [
+    {
+      "name": "station",
+      "rolls": 1,
+      "entries": [{"type": "minecraft:loot_table", "value": "mathmaster:chests/fractal_city/station"}]
+    },
+    {
+      "name": "disposable_camera",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.3}],
+      "entries": [{"type": "minecraft:item", "name": "mathmaster:disposable_camera"}]
+    }
+  ]
+}

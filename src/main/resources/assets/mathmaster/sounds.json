@@ -1,4 +1,216 @@
 {
+  "block.luoshu_developing_table.shutter": {
+    "subtitle": "subtitles.block.mathmaster.luoshu_developing_table.shutter",
+    "sounds": ["mathmaster:block/luoshu_developing_table/shutter"]
+  },
+  "weather.crimson_moon.descent": {
+    "subtitle": "subtitles.weather.mathmaster.crimson_moon.descent",
+    "sounds": ["mathmaster:weather/crimson_moon/descent"]
+  },
+  "weather.crimson_moon.tide": {
+    "subtitle": "subtitles.weather.mathmaster.crimson_moon.tide",
+    "sounds": ["mathmaster:weather/crimson_moon/tide"]
+  },
+  "weather.crimson_moon.boil": {
+    "subtitle": "subtitles.weather.mathmaster.crimson_moon.boil",
+    "sounds": ["mathmaster:weather/crimson_moon/boil"]
+  },
+  "weather.crimson_moon.lift": {
+    "subtitle": "subtitles.weather.mathmaster.crimson_moon.lift",
+    "sounds": ["mathmaster:weather/crimson_moon/lift"]
+  },
+  "weather.crimson_moon.eyes": {
+    "subtitle": "subtitles.weather.mathmaster.crimson_moon.eyes",
+    "sounds": ["mathmaster:weather/crimson_moon/eyes"]
+  },
+  "weather.crimson_moon.stare": {
+    "subtitle": "subtitles.weather.mathmaster.crimson_moon.stare",
+    "sounds": ["mathmaster:weather/crimson_moon/stare"]
+  },
+  "weather.crimson_moon.hush": {
+    "subtitle": "subtitles.weather.mathmaster.crimson_moon.hush",
+    "sounds": ["mathmaster:weather/crimson_moon/hush"]
+  },
+  "weather.crimson_moon.echo": {
+    "subtitle": "subtitles.weather.mathmaster.crimson_moon.echo",
+    "sounds": ["mathmaster:weather/crimson_moon/echo"]
+  },
+  "weather.sole_moon.rise": {
+    "subtitle": "subtitles.weather.mathmaster.sole_moon.rise",
+    "sounds": ["mathmaster:weather/sole_moon/rise"]
+  },
+  "weather.sole_moon.swallow": {
+    "subtitle": "subtitles.weather.mathmaster.sole_moon.swallow",
+    "sounds": ["mathmaster:weather/sole_moon/swallow"]
+  },
+  "weather.sole_moon.hush": {
+    "subtitle": "subtitles.weather.mathmaster.sole_moon.hush",
+    "sounds": ["mathmaster:weather/sole_moon/hush"]
+  },
+  "weather.sole_moon.fissure": {
+    "subtitle": "subtitles.weather.mathmaster.sole_moon.fissure",
+    "sounds": ["mathmaster:weather/sole_moon/fissure"]
+  },
+  "weather.sole_moon.teeth": {
+    "subtitle": "subtitles.weather.mathmaster.sole_moon.teeth",
+    "sounds": ["mathmaster:weather/sole_moon/teeth"]
+  },
+  "weather.sole_moon.gaze": {
+    "subtitle": "subtitles.weather.mathmaster.sole_moon.gaze",
+    "sounds": ["mathmaster:weather/sole_moon/gaze"]
+  },
+  "weather.sole_moon.snap": {
+    "subtitle": "subtitles.weather.mathmaster.sole_moon.snap",
+    "sounds": ["mathmaster:weather/sole_moon/snap"]
+  },
+  "music.digital_dimension.court_awakening": {
+    "sounds": [
+      {"name": "mathmaster:music/digital_dimension/court_awakening", "stream": true}
+    ]
+  },
+  "music.digital_dimension.barren_plain": {
+    "sounds": [{ "name": "mathmaster:music/digital_dimension/barren_plain", "stream": true }]
+  },
+  "music.digital_dimension.the_inverted_city": {
+    "sounds": [{ "name": "mathmaster:music/digital_dimension/the_inverted_city", "stream": true }]
+  },
+  "music.digital_dimension.the_hunt_through_impossible": {
+    "sounds": [{ "name": "mathmaster:music/digital_dimension/the_hunt_through_impossible", "stream": true }]
+  },
+  "music.digital_dimension.pastoral_to_scaffold": {
+    "sounds": [{ "name": "mathmaster:music/digital_dimension/pastoral_to_scaffold", "stream": true }]
+  },
+  "music.digital_dimension.pressure_of_an_empty_room": {
+    "sounds": [{ "name": "mathmaster:music/digital_dimension/pressure_of_an_empty_room", "stream": true }]
+  },
+  "music.digital_dimension.the_unending_prayer": {
+    "sounds": [{ "name": "mathmaster:music/digital_dimension/the_unending_prayer", "stream": true }]
+  },
+  "music.digital_dimension.fractured_axiom": {
+    "sounds": [{ "name": "mathmaster:music/digital_dimension/fractured_axiom", "stream": true }]
+  },
+  "music.steve.phase_two": {
+    "sounds": [{ "name": "mathmaster:music/steve/the_unpredictable_war", "stream": true }]
+  },
+  "entity.steve.absorption": {
+    "sounds": ["mathmaster:entity/steve/absorption"]
+  },
+  "entity.steve.phase_two_impact": {
+    "sounds": ["mathmaster:entity/steve/phase_two_impact"]
+  },
+  "music.fairy_valley.fairytale": {
+    "sounds": [{ "name": "mathmaster:music/fairy_valley/fairytale", "stream": true }]
+  },
+  "music.fairy_valley.reverse": {
+    "sounds": [{ "name": "mathmaster:music/fairy_valley/reverse", "stream": true }]
+  },
+  "entity.fairy_flower.leaf_hone": {
+    "subtitle": "subtitles.entity.mathmaster.fairy_flower.leaf_hone",
+    "sounds": [{ "name": "mathmaster:entity/fairy_flower/leaf_hone", "attenuation_distance": 20 }]
+  },
+  "entity.fitting_mannequin.step": {
+    "subtitle": "subtitles.entity.mathmaster.fitting_mannequin.step",
+    "sounds": [
+      { "name": "mathmaster:entity/fitting_mannequin/joint_step_1", "attenuation_distance": 14 },
+      { "name": "mathmaster:entity/fitting_mannequin/joint_step_2", "attenuation_distance": 14 },
+      { "name": "mathmaster:entity/fitting_mannequin/joint_step_3", "attenuation_distance": 14 }
+    ]
+  },
+  "entity.city_husk.step": {
+    "subtitle": "subtitles.entity.mathmaster.city_husk.step",
+    "sounds": [
+      { "name": "mathmaster:entity/city_husk/step_1", "attenuation_distance": 20 },
+      { "name": "mathmaster:entity/city_husk/step_2", "attenuation_distance": 20 },
+      { "name": "mathmaster:entity/city_husk/step_3", "attenuation_distance": 20 }
+    ]
+  },
+  "entity.city_husk.roar": {
+    "subtitle": "subtitles.entity.mathmaster.city_husk.roar",
+    "sounds": [{ "name": "mathmaster:entity/city_husk/roar", "attenuation_distance": 38 }]
+  },
+  "entity.city_husk.growl": {
+    "subtitle": "subtitles.entity.mathmaster.city_husk.growl",
+    "sounds": [{ "name": "mathmaster:entity/city_husk/growl", "attenuation_distance": 28 }]
+  },
+  "entity.city_husk.heartbeat": {
+    "sounds": ["mathmaster:entity/city_husk/heartbeat"]
+  },
+  "entity.black_wraith.draw": {
+    "subtitle": "subtitles.entity.mathmaster.black_wraith.draw",
+    "sounds": [{ "name": "mathmaster:entity/black_wraith/draw", "attenuation_distance": 20 }]
+  },
+  "entity.black_wraith.arrive": {
+    "subtitle": "subtitles.entity.mathmaster.black_wraith.arrive",
+    "sounds": [{ "name": "mathmaster:entity/black_wraith/arrive", "attenuation_distance": 16 }]
+  },
+  "entity.black_wraith.rage_scream": {
+    "subtitle": "subtitles.entity.mathmaster.black_wraith.rage_scream",
+    "sounds": [{ "name": "mathmaster:entity/black_wraith/rage_scream", "attenuation_distance": 28 }]
+  },
+  "entity.black_wraith.dash_roar": {
+    "subtitle": "subtitles.entity.mathmaster.black_wraith.dash_roar",
+    "sounds": [{ "name": "mathmaster:entity/black_wraith/dash_roar", "attenuation_distance": 23 }]
+  },
+  "entity.black_wraith.dash_roar_2": {
+    "subtitle": "subtitles.entity.mathmaster.black_wraith.dash_roar",
+    "sounds": [{ "name": "mathmaster:entity/black_wraith/dash_roar_2", "attenuation_distance": 23 }]
+  },
+  "entity.black_wraith.dash_roar_3": {
+    "subtitle": "subtitles.entity.mathmaster.black_wraith.dash_roar",
+    "sounds": [{ "name": "mathmaster:entity/black_wraith/dash_roar_3", "attenuation_distance": 23 }]
+  },
+  "entity.fitting_mannequin.blink_draw": {
+    "subtitle": "subtitles.entity.mathmaster.fitting_mannequin.blink_draw",
+    "sounds": [{ "name": "mathmaster:entity/fitting_mannequin/blink_draw", "attenuation_distance": 28 }]
+  },
+  "entity.fitting_mannequin.blink_arrive": {
+    "subtitle": "subtitles.entity.mathmaster.fitting_mannequin.blink_arrive",
+    "sounds": [{ "name": "mathmaster:entity/fitting_mannequin/blink_arrive", "attenuation_distance": 12 }]
+  },
+  "entity.fairy_flower.ultimate_draw": {
+    "subtitle": "subtitles.entity.mathmaster.fairy_flower.ultimate_draw",
+    "sounds": [{ "name": "mathmaster:entity/fairy_flower/ultimate_draw", "attenuation_distance": 28 }]
+  },
+  "entity.fairy_flower.ultimate_tide": {
+    "subtitle": "subtitles.entity.mathmaster.fairy_flower.ultimate_tide",
+    "sounds": [{ "name": "mathmaster:entity/fairy_flower/ultimate_tide", "attenuation_distance": 30 }]
+  },
+  "entity.fairy_flower_music_box.even": {
+    "subtitle": "subtitles.entity.mathmaster.fairy_flower_music_box.even",
+    "sounds": [{ "name": "mathmaster:entity/fairy_flower_music_box/even", "attenuation_distance": 24 }]
+  },
+  "entity.fairy_flower_music_box.triangular": {
+    "subtitle": "subtitles.entity.mathmaster.fairy_flower_music_box.triangular",
+    "sounds": [{ "name": "mathmaster:entity/fairy_flower_music_box/triangular", "attenuation_distance": 24 }]
+  },
+  "entity.fairy_flower_music_box.fibonacci": {
+    "subtitle": "subtitles.entity.mathmaster.fairy_flower_music_box.fibonacci",
+    "sounds": [{ "name": "mathmaster:entity/fairy_flower_music_box/fibonacci", "attenuation_distance": 24 }]
+  },
+  "entity.fairy_canard_jet.siren": {
+    "subtitle": "subtitles.entity.mathmaster.fairy_canard_jet.siren",
+    "sounds": [
+      { "name": "mathmaster:entity/fairy_canard_jet/siren", "attenuation_distance": 70 },
+      { "name": "mathmaster:entity/fairy_canard_jet/siren_2", "attenuation_distance": 70 }
+    ]
+  },
+  "entity.fairy_canard_jet.flyover": {
+    "subtitle": "subtitles.entity.mathmaster.fairy_canard_jet.flyover",
+    "sounds": [{ "name": "mathmaster:entity/fairy_canard_jet/flyover", "attenuation_distance": 72 }]
+  },
+  "entity.fairy_canard_jet.impact": {
+    "subtitle": "subtitles.entity.mathmaster.fairy_canard_jet.impact",
+    "sounds": [{ "name": "mathmaster:entity/fairy_canard_jet/impact", "attenuation_distance": 72 }]
+  },
+  "entity.fairy_valley_tank.charge": {
+    "subtitle": "subtitles.entity.mathmaster.fairy_valley_tank.charge",
+    "sounds": [
+      {
+        "name": "mathmaster:entity/fairy_valley_tank/charge",
+        "attenuation_distance": 36
+      }
+    ]
+  },
   "entity.six.ambient": {
     "subtitle": "subtitles.entity.mathmaster.six.ambient",
     "sounds": [
@@ -267,6 +479,52 @@
       "mathmaster:entity/geometry_holder/bomb_charge"
     ]
   },
+  "entity.four.portal_warning": {
+    "subtitle": "subtitles.entity.mathmaster.four.portal_warning",
+    "sounds": [
+      {
+        "name": "mathmaster:entity/four/portal_warning",
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "entity.four.column_start": {
+    "subtitle": "subtitles.entity.mathmaster.four.column_start",
+    "sounds": [
+      "mathmaster:entity/four/column_start"
+    ]
+  },
+  "entity.four.column_pulse": {
+    "subtitle": "subtitles.entity.mathmaster.four.column_pulse",
+    "sounds": [
+      {
+        "name": "mathmaster:entity/four/column_pulse",
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "entity.four.column_reveal": {
+    "subtitle": "subtitles.entity.mathmaster.four.column_reveal",
+    "sounds": [
+      "mathmaster:entity/four/column_reveal"
+    ]
+  },
+  "music.four.phase_one": {
+    "sounds": [
+      {
+        "name": "mathmaster:music/four/phantomlicht",
+        "stream": true
+      }
+    ]
+  },
+  "music.four.phase_two": {
+    "sounds": [
+      {
+        "name": "mathmaster:music/four/die_vierte_richterin",
+        "stream": true
+      }
+    ]
+  },
   "music.geometry_holder.phase_one": {
     "sounds": [
       {
@@ -295,6 +553,214 @@
     "sounds": [
       {
         "name": "mathmaster:music/geometry_holder/outro_2",
+        "stream": true
+      }
+    ]
+  },
+  "entity.algebra_condemned.roar": {
+    "subtitle": "subtitles.entity.mathmaster.algebra_condemned.roar",
+    "sounds": [
+      "mathmaster:entity/algebra_condemned/roar"
+    ]
+  },
+  "entity.algebra_condemned.summon_windup": {
+    "subtitle": "subtitles.entity.mathmaster.algebra_condemned.summon_windup",
+    "sounds": [
+      "mathmaster:entity/algebra_condemned/summon_windup"
+    ]
+  },
+  "entity.algebra_condemned.summon_release": {
+    "subtitle": "subtitles.entity.mathmaster.algebra_condemned.summon_release",
+    "sounds": [
+      "mathmaster:entity/algebra_condemned/summon_release"
+    ]
+  },
+  "entity.algebra_condemned.charge_windup": {
+    "subtitle": "subtitles.entity.mathmaster.algebra_condemned.charge_windup",
+    "sounds": [
+      "mathmaster:entity/algebra_condemned/charge_windup"
+    ]
+  },
+  "entity.algebra_condemned.charge_release": {
+    "subtitle": "subtitles.entity.mathmaster.algebra_condemned.charge_release",
+    "sounds": [
+      "mathmaster:entity/algebra_condemned/charge_release"
+    ]
+  },
+  "entity.algebra_condemned.fireball_windup": {
+    "subtitle": "subtitles.entity.mathmaster.algebra_condemned.fireball_windup",
+    "sounds": [
+      "mathmaster:entity/algebra_condemned/fireball_windup"
+    ]
+  },
+  "entity.algebra_condemned.fireball_release": {
+    "subtitle": "subtitles.entity.mathmaster.algebra_condemned.fireball_release",
+    "sounds": [
+      "mathmaster:entity/algebra_condemned/fireball_release"
+    ]
+  },
+  "entity.algebra_condemned.fireball_explode": {
+    "subtitle": "subtitles.entity.mathmaster.algebra_condemned.fireball_explode",
+    "sounds": [
+      "mathmaster:entity/algebra_condemned/fireball_explode"
+    ]
+  },
+  "entity.algebra_condemned.orbit_summon": {
+    "subtitle": "subtitles.entity.mathmaster.algebra_condemned.orbit_summon",
+    "sounds": [
+      "mathmaster:entity/algebra_condemned/orbit_summon"
+    ]
+  },
+  "entity.algebra_condemned.orbit_release": {
+    "subtitle": "subtitles.entity.mathmaster.algebra_condemned.orbit_release",
+    "sounds": [
+      "mathmaster:entity/algebra_condemned/orbit_release"
+    ]
+  },
+  "entity.algebra_condemned.orbit_explode": {
+    "subtitle": "subtitles.entity.mathmaster.algebra_condemned.orbit_explode",
+    "sounds": [
+      "mathmaster:entity/algebra_condemned/orbit_explode"
+    ]
+  },
+  "entity.algebra_condemned.sentence_windup": {
+    "subtitle": "subtitles.entity.mathmaster.algebra_condemned.sentence_windup",
+    "sounds": [
+      "mathmaster:entity/algebra_condemned/sentence_windup"
+    ]
+  },
+  "entity.algebra_condemned.sentence_release": {
+    "subtitle": "subtitles.entity.mathmaster.algebra_condemned.sentence_release",
+    "sounds": [
+      "mathmaster:entity/algebra_condemned/sentence_release"
+    ]
+  },
+  "entity.algebra_condemned.rest": {
+    "subtitle": "subtitles.entity.mathmaster.algebra_condemned.rest",
+    "sounds": [
+      "mathmaster:entity/algebra_condemned/rest"
+    ]
+  },
+  "music.algebra_condemned.track_1": {
+    "sounds": [
+      {
+        "name": "mathmaster:music/algebra_condemned/track_1",
+        "stream": true
+      }
+    ]
+  },
+  "music.algebra_condemned.track_2": {
+    "sounds": [
+      {
+        "name": "mathmaster:music/algebra_condemned/track_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.algebra_condemned.track_3": {
+    "sounds": [
+      {
+        "name": "mathmaster:music/algebra_condemned/track_3",
+        "stream": true
+      }
+    ]
+  },
+  "music.algebra_condemned.track_4": {
+    "sounds": [
+      {
+        "name": "mathmaster:music/algebra_condemned/track_4",
+        "stream": true
+      }
+    ]
+  },
+  "music.algebra_condemned.ending_1": {
+    "sounds": [
+      {
+        "name": "mathmaster:music/algebra_condemned/ending_1",
+        "stream": true
+      }
+    ]
+  },
+  "music.algebra_condemned.ending_2": {
+    "sounds": [
+      {
+        "name": "mathmaster:music/algebra_condemned/ending_2",
+        "stream": true
+      }
+    ]
+  },
+  "music.algebra_condemned.ending_3": {
+    "sounds": [
+      {
+        "name": "mathmaster:music/algebra_condemned/ending_3",
+        "stream": true
+      }
+    ]
+  },
+  "entity.steve.parry": {
+    "subtitle": "subtitles.mathmaster.entity.steve.parry",
+    "sounds": [
+      "mathmaster:item/refutation_shield/parry"
+    ]
+  },
+  "item.refutation_shield.parry": {
+    "subtitle": "subtitles.mathmaster.item.refutation_shield.parry",
+    "sounds": [
+      "mathmaster:item/refutation_shield/parry"
+    ]
+  },
+  "item.prime_pistol.count": {
+    "subtitle": "subtitles.mathmaster.item.prime_pistol.count",
+    "sounds": [
+      {
+        "name": "mathmaster:item/prime_pistol/count"
+      }
+    ]
+  },
+  "item.prime_pistol.fail": {
+    "subtitle": "subtitles.mathmaster.item.prime_pistol.fail",
+    "sounds": [
+      {
+        "name": "mathmaster:item/prime_pistol/fail"
+      }
+    ]
+  },
+  "music.algebra_condemned.ending_4": {
+    "sounds": [
+      {
+        "name": "mathmaster:music/algebra_condemned/ending_4",
+        "stream": true
+      }
+    ]
+  },
+  "item.prime_pistol.fire": {
+    "subtitle": "subtitles.mathmaster.prime_pistol.fire",
+    "sounds": [
+      {
+        "name": "mathmaster:item/prime_pistol/fire"
+      }
+    ]
+  },
+  "jukebox.fourier_decomposition": {
+    "sounds": [
+      {
+        "name": "mathmaster:jukebox/fourier_decomposition",
+        "stream": true
+      }
+    ]
+  },
+  "music.zenos_dream.parkour": {
+    "sounds": [
+      {
+        "name": "mathmaster:music/zenos_dream/the_hunt_never_ends",
+        "stream": true
+      }
+    ]
+  },
+  "music.zenos_dream.encounter": {
+    "sounds": [
+      {
+        "name": "mathmaster:music/zenos_dream/mortal_variations",
         "stream": true
       }
     ]

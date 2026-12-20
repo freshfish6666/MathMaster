@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:quiz/sapiens",
+  "display": {
+    "icon": {
+      "id": "mathmaster:graduation_cap"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.quiz.genius.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.quiz.genius.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

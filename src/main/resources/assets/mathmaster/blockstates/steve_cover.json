@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "shade=0": { "model": "mathmaster:block/collatz_planks" },
+    "shade=1": { "model": "mathmaster:block/purple_collatz_planks" },
+    "shade=2": { "model": "mathmaster:block/blue_collatz_planks" }
+  }
+}

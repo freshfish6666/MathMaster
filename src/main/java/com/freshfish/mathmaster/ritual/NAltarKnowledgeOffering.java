@@ -1,11 +1,12 @@
 package com.freshfish.mathmaster.ritual;
 
+import com.freshfish.mathmaster.advancement.MathAdvancements;
 import com.freshfish.mathmaster.block.NAltarBlock;
-import com.freshfish.mathmaster.init.ModBlocks;
 import com.freshfish.mathmaster.oracle.OracleManager;
 import com.freshfish.mathmaster.oracle.OracleTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -32,9 +33,7 @@ public final class NAltarKnowledgeOffering {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         BlockPos lower = state.getValue(NAltarBlock.HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
-        BlockState actual = level.getBlockState(lower);
-        if (!actual.is(ModBlocks.N_ALTAR.get()) || actual.getValue(NAltarBlock.HALF) != DoubleBlockHalf.LOWER
-                || level.getBlockState(lower.below()).is(ModBlocks.LINGXU_BLOCK.get())) {
+        if (!NAltarOfferings.normal(level, lower)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.isClientSide()) return ItemInteractionResult.SUCCESS;
@@ -45,6 +44,9 @@ public final class NAltarKnowledgeOffering {
         }
         // One accepted offering is spent even if the prayer receives no response.
         stack.shrink(1);
+        if (player instanceof ServerPlayer serverPlayer) {
+            MathAdvancements.award(serverPlayer, "geometry/offering");
+        }
         if (level.random.nextInt(100) < chance) {
             OracleManager.draw(OracleTier.LOW, level.random).ifPresent(oracle ->
                     player.displayClientMessage(oracle.message(), false));

@@ -2,7 +2,7 @@
   "parent": "mathmaster:quiz/root",
   "display": {
     "icon": {
-      "id": "mathmaster:pollution_effect_icon"
+      "id": "mathmaster:digitally_polluted_water_bucket"
     },
     "title": {
       "translate": "advancements.mathmaster.pollution.patient_zero.title"

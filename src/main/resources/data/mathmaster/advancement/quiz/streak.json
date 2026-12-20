@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:quiz/lucky",
+  "display": {
+    "icon": {
+      "id": "minecraft:totem_of_undying"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.quiz.streak.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.quiz.streak.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

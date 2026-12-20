@@ -1,0 +1,33 @@
+{
+  "parent": "mathmaster:digital/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.digital.solutions.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.digital.solutions.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "zenith": {
+      "trigger": "minecraft:impossible"
+    },
+    "flower": {
+      "trigger": "minecraft:impossible"
+    },
+    "zero": {
+      "trigger": "minecraft:impossible"
+    },
+    "steve": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

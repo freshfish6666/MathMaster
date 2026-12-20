@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {"item": "mathmaster:prime_upgrade_smithing_template"},
+  "base": {"item": "minecraft:diamond_chestplate"},
+  "addition": {"item": "mathmaster:prime_ingot"},
+  "result": {"id": "mathmaster:prime_chestplate"}
+}

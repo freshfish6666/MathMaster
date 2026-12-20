@@ -1,8 +1,6 @@
 package com.freshfish.mathmaster.client;
 
 import com.freshfish.mathmaster.axiom.AxiomDefinition;
-import com.freshfish.mathmaster.axiom.EquippedAxiomCase;
-import com.freshfish.mathmaster.item.AxiomCaseItem;
 import com.freshfish.mathmaster.network.SelectAxiomSkillPayload;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,7 +20,7 @@ public final class AxiomWheelScreen extends Screen {
     private static final AxiomDefinition.AxiomCategory[] CATEGORIES = AxiomDefinition.AxiomCategory.values();
     private static final List<List<Offset>> SECTOR_OFFSETS = createSectorOffsets();
     private static final List<Offset> LABEL_OFFSETS = createLabelOffsets();
-    private final Map<AxiomDefinition.AxiomCategory, AxiomDefinition> activeAxioms =
+    private final Map<AxiomDefinition.AxiomCategory, String> activeAxioms =
             new EnumMap<>(AxiomDefinition.AxiomCategory.class);
     private AxiomDefinition.AxiomCategory hoveredCategory;
     private boolean cancelled;
@@ -31,13 +29,7 @@ public final class AxiomWheelScreen extends Screen {
         super(Component.translatable("screen.mathmaster.axiom_wheel.title"));
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
-            EquippedAxiomCase.find(minecraft.player).ifPresent(caseStack -> {
-                for (AxiomDefinition axiom : AxiomCaseItem.getAxioms(caseStack)) {
-                    if (axiom.isActive()) {
-                        this.activeAxioms.putIfAbsent(axiom.category(), axiom);
-                    }
-                }
-            });
+            this.activeAxioms.putAll(com.freshfish.mathmaster.axiom.GeometricPrism.activeSkills(minecraft.player));
         }
     }
 
@@ -64,7 +56,7 @@ public final class AxiomWheelScreen extends Screen {
             drawSector(graphics, centerX, centerY, index, color);
         }
         graphics.fill(centerX - INNER_RADIUS, centerY - 9, centerX + INNER_RADIUS, centerY + 9, 0xEE171717);
-        graphics.drawCenteredString(this.font, Component.translatable("screen.mathmaster.axiom_wheel.release"),
+        centered(graphics, Component.translatable("screen.mathmaster.axiom_wheel.release"),
                 centerX, centerY - 4, 0xFFE6E6E6);
 
         for (int index = 0; index < categories.length; index++) {
@@ -72,22 +64,30 @@ public final class AxiomWheelScreen extends Screen {
             Offset label = LABEL_OFFSETS.get(index);
             int labelX = centerX + label.x();
             int labelY = centerY + label.y();
-            graphics.drawCenteredString(this.font, Component.translatable(category.translationKey()),
-                    labelX, labelY, category.color());
+            centered(graphics, Component.translatable(category.translationKey()),
+                    labelX, labelY, category == this.hoveredCategory ? 0xFF172A2E : category.color());
+            if (com.freshfish.mathmaster.axiom.GeometricPrism.SKILL_ID.equals(this.activeAxioms.get(category))) {
+                graphics.renderItem(new net.minecraft.world.item.ItemStack(
+                        com.freshfish.mathmaster.init.ModItems.GEOMETRIC_PRISM.get()), labelX - 8, labelY + 10);
+            }
         }
 
         Component detail;
         if (this.hoveredCategory == null) {
             detail = this.title;
         } else {
-            AxiomDefinition axiom = this.activeAxioms.get(this.hoveredCategory);
+            String axiom = this.activeAxioms.get(this.hoveredCategory);
             detail = axiom == null
                     ? Component.translatable("screen.mathmaster.axiom_wheel.empty",
                             Component.translatable(this.hoveredCategory.translationKey()))
-                    : Component.translatable(axiom.translationKey()).withStyle(this.hoveredCategory.formatting());
+                    : com.freshfish.mathmaster.axiom.GeometricPrism.skillName(axiom).copy().withStyle(this.hoveredCategory.formatting());
         }
-        graphics.drawCenteredString(this.font, detail, centerX, centerY + OUTER_RADIUS + 12, 0xFFFFFFFF);
+        centered(graphics, detail, centerX, centerY + OUTER_RADIUS + 12, 0xFFFFFFFF);
         super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    private void centered(GuiGraphics graphics, Component text, int x, int y, int color) {
+        graphics.drawString(this.font, text, x - this.font.width(text) / 2, y, color, false);
     }
 
     private static void drawSector(GuiGraphics graphics, int centerX, int centerY, int index, int color) {
@@ -168,9 +168,9 @@ public final class AxiomWheelScreen extends Screen {
 
     private void confirmSelection() {
         if (!this.cancelled && this.hoveredCategory != null) {
-            AxiomDefinition axiom = this.activeAxioms.get(this.hoveredCategory);
+            String axiom = this.activeAxioms.get(this.hoveredCategory);
             if (axiom != null) {
-                PacketDistributor.sendToServer(new SelectAxiomSkillPayload(axiom.id().toString()));
+                PacketDistributor.sendToServer(new SelectAxiomSkillPayload(axiom));
             }
         }
         this.onClose();

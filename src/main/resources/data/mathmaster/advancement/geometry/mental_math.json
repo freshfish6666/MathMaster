@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:geometry/three_primes",
+  "display": {
+    "icon": {
+      "id": "minecraft:target"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.geometry.mental_math.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.geometry.mental_math.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

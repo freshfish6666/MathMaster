@@ -3,7 +3,6 @@ package com.freshfish.mathmaster.axiom;
 import com.freshfish.mathmaster.init.ModAttachments;
 import com.freshfish.mathmaster.init.ModMobEffects;
 import com.freshfish.mathmaster.intellect.EntityIntellectManager;
-import com.freshfish.mathmaster.pollution.DigitalPollutionManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,13 +44,14 @@ public final class EuclidPrimeInfinitySkill {
             applyMark(target, 2, duration);
         }
 
-        skillData.setEuclidPrimeInfinityCooldownTicks((120 - 20 * level) * 20);
-        DigitalPollutionManager.add(player, 4 * level);
+        skillData.setEuclidPrimeInfinityCooldownTicks(AlgebraRing.cooldown(player, (120 - 20 * level) * 20));
+        AxiomCasts.complete(player, AxiomDefinition.EUCLID_PRIME_INFINITY, AlgebraRing.pollutionCost(player, 4 * level));
         message(player, "message.mathmaster.axiom.prime.success", targets.size(), (int) radius, duration / 20);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onMarkedEntityKilled(LivingDeathEvent event) {
+        if (event.getSource().is(com.freshfish.mathmaster.event.TenthSlot.ECHO)) return;
         LivingEntity dead = event.getEntity();
         MobEffectInstance mark = dead.getEffect(ModMobEffects.PRIME_MARK);
         if (mark == null

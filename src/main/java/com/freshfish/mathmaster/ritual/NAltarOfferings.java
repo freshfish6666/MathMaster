@@ -1,5 +1,6 @@
 package com.freshfish.mathmaster.ritual;
 
+import com.freshfish.mathmaster.advancement.MathAdvancements;
 import com.freshfish.mathmaster.MathMaster;
 import com.freshfish.mathmaster.block.NAltarBlock;
 import com.freshfish.mathmaster.init.ModBlocks;
@@ -59,14 +60,23 @@ public final class NAltarOfferings {
     }
 
     public static boolean normal(Level level, BlockPos lower) {
-        if (!level.hasChunkAt(lower)) return false;
+        if (!NAltarBlock.allowedDimension(level) || !level.hasChunkAt(lower)) return false;
         BlockState actual = level.getBlockState(lower);
         return actual.is(ModBlocks.N_ALTAR.get()) && actual.getValue(NAltarBlock.HALF) == DoubleBlockHalf.LOWER
                 && !level.getBlockState(lower.below()).is(ModBlocks.LINGXU_BLOCK.get());
     }
 
+    public static ItemInteractionResult unavailable(Level level, Player player) {
+        if (!level.isClientSide() && player.isAlive() && !player.isSpectator()) {
+            message(player, "dimension_only");
+        }
+        // Consume the click on both sides so the held fruit or block isn't used as an item.
+        return ItemInteractionResult.sidedSuccess(level.isClientSide());
+    }
+
     public ItemInteractionResult offer(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                        Player player, InteractionHand hand) {
+        if (!NAltarBlock.allowedDimension(level)) return unavailable(level, player);
         Category category = stack.is(ModItems.COLLATZ_FRUIT.get()) ? Category.FRUIT
                 : stack.is(ModItems.PRIME_CORE.get()) ? Category.GUIDANCE
                 : isDesecration(stack) ? Category.DESECRATION : null;
@@ -91,6 +101,7 @@ public final class NAltarOfferings {
                     return ItemInteractionResult.CONSUME;
                 }
                 stack.shrink(1);
+                MathAdvancements.award(serverPlayer, "geometry/offering");
                 setCooldown(serverPlayer, category, 100);
                 int awarded = IntelligenceManager.addExperienceCappedAtIq(player, 20, IntelligenceData.MAX_IQ);
                 message(player, "fruit", awarded);
@@ -98,15 +109,13 @@ public final class NAltarOfferings {
             }
             case DESECRATION -> {
                 stack.shrink(1);
+                MathAdvancements.award(serverPlayer, "geometry/offering");
+                MathAdvancements.award(serverPlayer, "geometry/bold_idea");
                 setCooldown(serverPlayer, category, 200);
                 message(player, "displeased");
                 applyPunishment(serverPlayer, punishment(level.random.nextInt(100)));
             }
             case GUIDANCE -> {
-                if (!level.dimension().equals(Level.OVERWORLD)) {
-                    message(player, "overworld_only");
-                    return ItemInteractionResult.CONSUME;
-                }
                 if (guidance.stream().anyMatch(request -> request.player.getUUID().equals(player.getUUID()))) {
                     message(player, "searching");
                     return ItemInteractionResult.CONSUME;
@@ -174,6 +183,7 @@ public final class NAltarOfferings {
             if (result == null) message(request.player, "not_found");
             else {
                 request.stack.shrink(1);
+                MathAdvancements.award(request.player, "geometry/offering");
                 setCooldown(request.player, Category.GUIDANCE, 1200);
                 message(request.player, "guidance", result.getX(), result.getZ());
             }

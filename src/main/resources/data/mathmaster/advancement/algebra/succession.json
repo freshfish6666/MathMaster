@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:algebra/release",
+  "display": {
+    "icon": {
+      "id": "mathmaster:algebra_ring"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.algebra.succession.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.algebra.succession.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

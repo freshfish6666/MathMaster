@@ -1,16 +1,13 @@
 package com.freshfish.mathmaster.quiz;
 
-import com.freshfish.mathmaster.MathMaster;
+import com.freshfish.mathmaster.advancement.MathAdvancements;
 import com.freshfish.mathmaster.init.ModAttachments;
-import com.freshfish.mathmaster.integration.IntegrationManager;
-import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -18,9 +15,6 @@ public final class QuizProgressManager {
     private static final int UNSEEN_WEIGHT = 10;
     private static final int SEEN_ONCE_WEIGHT = 5;
     private static final int MASTERED_WEIGHT = 1;
-    private static final String COMPLETION_CRITERION = "completed";
-    private static final ResourceLocation ADVANCEMENT_ROOT =
-            ResourceLocation.fromNamespaceAndPath(MathMaster.MODID, "quiz/root");
 
     private QuizProgressManager() {
     }
@@ -53,49 +47,35 @@ public final class QuizProgressManager {
     public static void recordCorrect(ServerPlayer player, QuizBank bank, ResourceLocation questionId) {
         QuizProgressData progress = player.getData(ModAttachments.QUIZ_PROGRESS);
         progress.recordCorrect(bank, questionId);
-        awardAdvancement(player, ADVANCEMENT_ROOT, "answered_question");
+        MathAdvancements.award(player, "quiz/root");
+        if (progress.answerStreak() == 10) MathAdvancements.award(player, "quiz/lucky");
+        if (progress.answerStreak() == 30) MathAdvancements.award(player, "quiz/streak");
 
         Set<ResourceLocation> correctIds = progress.getCorrectQuestionIds(bank);
         List<QuizQuestion> loadedQuestions = QuizQuestionManager.getQuestions(bank);
         if (!loadedQuestions.isEmpty()
                 && loadedQuestions.stream().allMatch(question -> correctIds.contains(question.id()))) {
-            awardAdvancement(
-                    player,
-                    ResourceLocation.fromNamespaceAndPath(
-                            MathMaster.MODID,
-                            "quiz/complete_" + bank.dataId()
-                    ),
-                    COMPLETION_CRITERION
-            );
+            MathAdvancements.award(player, "quiz/complete_" + bank.dataId());
         }
-        syncAuthority(player);
         player.syncData(ModAttachments.QUIZ_PROGRESS);
     }
 
-    public static void syncAuthority(ServerPlayer player) {
-        if (!IntegrationManager.isActive()) {
-            return;
-        }
+    public static void recordWrong(ServerPlayer player, QuizBank bank, ResourceLocation questionId,
+                                   String[] wrongAnswers, int selectedIndex) {
+        QuizProgressData progress = player.getData(ModAttachments.QUIZ_PROGRESS);
+        progress.recordWrong();
+        MathAdvancements.award(player, "quiz/root");
+        if (progress.answerStreak() == -5) MathAdvancements.award(player, "quiz/consistent");
+        if (MathAdvancements.completed(player, "quiz/elimination")) return;
 
-        OptionalInt rank = OptionalInt.empty();
-        if (hasCompleted(player, QuizBank.MILLENNIUM_PROBLEMS_MATH)) {
-            rank = OptionalInt.of(7);
-        } else if (hasCompleted(player, QuizBank.ADVANCED_MATH)) {
-            rank = OptionalInt.of(8);
-        } else if (hasCompleted(player, QuizBank.GRADE_2_MATH)) {
-            rank = OptionalInt.of(9);
+        // Use the default-language answer's sorted position, stable across menu and pack reordering.
+        int rank = 0;
+        for (String answer : wrongAnswers) {
+            if (answer.compareTo(wrongAnswers[selectedIndex]) < 0) rank++;
         }
-        IntegrationManager.syncAuthority(player, rank);
-    }
-
-    private static boolean hasCompleted(ServerPlayer player, QuizBank bank) {
-        List<QuizQuestion> loadedQuestions = QuizQuestionManager.getQuestions(bank);
-        if (loadedQuestions.isEmpty()) {
-            return false;
+        if (progress.markWrongOption(bank, questionId, rank)) {
+            MathAdvancements.award(player, "quiz/elimination");
         }
-        Set<ResourceLocation> correctIds = player.getData(ModAttachments.QUIZ_PROGRESS)
-                .getCorrectQuestionIds(bank);
-        return loadedQuestions.stream().allMatch(question -> correctIds.contains(question.id()));
     }
 
     private static List<IndexedQuestion> collectCandidates(
@@ -120,13 +100,6 @@ public final class QuizProgressManager {
             return UNSEEN_WEIGHT;
         }
         return mastery == 1 ? SEEN_ONCE_WEIGHT : MASTERED_WEIGHT;
-    }
-
-    private static void awardAdvancement(ServerPlayer player, ResourceLocation advancementId, String criterion) {
-        AdvancementHolder advancement = player.serverLevel().getServer().getAdvancements().get(advancementId);
-        if (advancement != null) {
-            player.getAdvancements().award(advancement, criterion);
-        }
     }
 
     private record IndexedQuestion(int index, QuizQuestion question, int weight) {

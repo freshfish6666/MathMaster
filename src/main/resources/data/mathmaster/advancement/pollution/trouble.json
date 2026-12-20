@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:pollution/patient_zero",
+  "display": {
+    "icon": {
+      "id": "mathmaster:digital_pollution_meter"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.pollution.trouble.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.pollution.trouble.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

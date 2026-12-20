@@ -2,7 +2,7 @@
   "parent": "mathmaster:pollution/patient_zero",
   "display": {
     "icon": {
-      "id": "mathmaster:pollution_high_tower_falls_icon"
+      "id": "minecraft:sculk_catalyst"
     },
     "title": {
       "translate": "advancements.mathmaster.pollution.high_tower_falls.title"

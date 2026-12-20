@@ -1,0 +1,56 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.52,
+  "downfall": 0.16,
+  "effects": {
+    "sky_color": 7899818,
+    "fog_color": 9280949,
+    "water_color": 4617349,
+    "water_fog_color": 2637399,
+    "grass_color": 8621687,
+    "foliage_color": 7442050
+  },
+  "carvers": {
+    "air": [
+      "mathmaster:digital/tunnels",
+      "mathmaster:digital/rift"
+    ]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["mathmaster:digital/cave_seams", "mathmaster:digital/ores"],
+    [],
+    [],
+    []
+  ],
+  "spawners": {
+    "ambient": [
+      {
+        "type": "mathmaster:black_wraith",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ],
+    "monster": [
+      {
+        "type": "mathmaster:fitting_mannequin",
+        "weight": 100,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ]
+  },
+  "spawn_costs": {
+    "mathmaster:fitting_mannequin": {
+      "energy_budget": 0.32,
+      "charge": 1.0
+    }
+  }
+}

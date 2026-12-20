@@ -1,24 +1,37 @@
 package com.freshfish.mathmaster.pollution;
 
+import com.freshfish.mathmaster.advancement.MathAdvancements;
 import com.freshfish.mathmaster.axiom.AxiomDefinition;
 import com.freshfish.mathmaster.axiom.AxiomEffectManager;
 import com.freshfish.mathmaster.init.ModAttachments;
 import com.freshfish.mathmaster.init.ModEntities;
+import com.freshfish.mathmaster.event.ConfirmedDeathEffects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
 
 public final class DigitalPollutionManager {
     private DigitalPollutionManager() {}
 
+    public static int capacity(LivingEntity entity) {
+        return entity instanceof ServerPlayer player && player.getData(ModAttachments.FOUR_POWER)
+                ? DigitalPollutionData.EMPOWERED_MAX_VALUE
+                : DigitalPollutionData.MAX_VALUE;
+    }
+
+    public static boolean isHigh(LivingEntity entity) {
+        return entity.getData(ModAttachments.DIGITAL_POLLUTION).getValue()
+                >= DigitalPollutionData.highThreshold(capacity(entity));
+    }
+
     public static void add(LivingEntity entity, int amount) {
-        if (amount <= 0 || entity.level().isClientSide()) {
+        if (amount <= 0 || entity.level().isClientSide() || !entity.isAlive() || entity.isRemoved()) {
             return;
         }
 
         DigitalPollutionData data = entity.getData(ModAttachments.DIGITAL_POLLUTION);
-        if (data.getValue() < DigitalPollutionData.MAX_VALUE && entity instanceof ServerPlayer player) {
+        int capacity = capacity(entity);
+        if (data.getValue() < capacity && entity instanceof ServerPlayer player) {
             int identityLevel = AxiomEffectManager.getEquippedLevel(player, AxiomDefinition.ADDITIVE_IDENTITY);
             if (data.consumeIdentityShield(identityLevel)) {
                 player.displayClientMessage(
@@ -28,14 +41,19 @@ public final class DigitalPollutionManager {
                 return;
             }
         }
-        data.add(amount);
-        if (data.getValue() >= DigitalPollutionData.MAX_VALUE) {
+        int before = data.getValue();
+        data.add(amount, capacity);
+        int threshold = DigitalPollutionData.highThreshold(capacity);
+        if (entity instanceof ServerPlayer player && before < threshold && data.getValue() >= threshold) {
+            MathAdvancements.award(player, "pollution/trouble");
+        }
+        if (data.getValue() >= capacity) {
             // Vanilla blocks even genericKill until the client acknowledges dimension travel.
             // Keep the persisted threshold; DigitalPollutionHandler retries it after protection ends.
             if (entity instanceof ServerPlayer player && player.isChangingDimension()) {
                 return;
             }
-            data.reset();
+            if (!data.beginDeathAttempt(entity.level().getGameTime())) return;
             var genericKill = entity.damageSources().genericKill();
             var lethalDamage = entity instanceof ServerPlayer
                     ? new DigitalPollutionDamageSource(
@@ -43,12 +61,16 @@ public final class DigitalPollutionManager {
                             entity.getRandom().nextInt(DigitalPollutionDamageSource.MESSAGE_VARIANT_COUNT)
                     )
                     : genericKill;
-            boolean wasAlive = entity.isAlive();
-            entity.hurt(lethalDamage, Float.MAX_VALUE);
-            // Vanilla die sets DYING only after the cancellable death event has passed.
-            if (wasAlive && !entity.isAlive() && entity.getPose() == Pose.DYING) {
-                PollutionAdvancements.awardDeath(entity);
+            boolean confirmedDeath;
+            try {
+                confirmedDeath = ConfirmedDeathEffects.hurtAndConfirm(entity, lethalDamage, Float.MAX_VALUE);
+            } finally {
+                data.endDeathAttempt();
             }
+            // Clear/transform only after native hurt/die and all cancellation listeners have returned.
+            if (!confirmedDeath) return;
+            data.reset();
+            PollutionAdvancements.awardDeath(entity);
             if (!(entity instanceof ServerPlayer) && entity.level() instanceof ServerLevel level) {
                 var nine = ModEntities.NINE.get().create(level);
                 if (nine != null) {
@@ -66,8 +88,17 @@ public final class DigitalPollutionManager {
     }
 
     public static void reduce(ServerPlayer player, int amount) {
+        reduceAndCount(player, amount);
+    }
+
+    /** Actual points removed, so capped rewards never charge for wasted purification. */
+    public static int reduceAndCount(ServerPlayer player, int amount) {
+        var data = player.getData(ModAttachments.DIGITAL_POLLUTION);
+        int before = data.getValue();
+        if (amount <= 0 || before == 0) return 0;
         int minimum = AxiomEffectManager.getEquippedLevel(player, AxiomDefinition.ADDITIVE_IDENTITY) > 0 ? 1 : 0;
-        player.getData(ModAttachments.DIGITAL_POLLUTION).reduce(amount, minimum);
+        data.reduce(amount, minimum);
+        return before - data.getValue();
     }
 
     public static void tryAddFromKill(ServerPlayer player, boolean isEight) {

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["PPP", "RCG", " P "],
+  "key": {
+    "P": {"item": "mathmaster:prime_ingot"},
+    "C": {"item": "mathmaster:prime_core"},
+    "R": {"item": "minecraft:redstone"},
+    "G": {"item": "minecraft:gunpowder"}
+  },
+  "result": {"id": "mathmaster:prime_pistol", "count": 1}
+}

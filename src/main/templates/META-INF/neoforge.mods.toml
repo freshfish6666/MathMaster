@@ -76,10 +76,3 @@ MathMaster - 数学大师：以数学问答、公理技能、智识成长与数�
     versionRange="[1.5.3,)"
     ordering="AFTER"
     side="BOTH"
-
-[[dependencies.${mod_id}]]
-    modId="madnesscore"
-    type="optional"
-    versionRange="[1.0.0,2.0.0)"
-    ordering="AFTER"
-    side="BOTH"

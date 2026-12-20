@@ -12,6 +12,7 @@ import java.util.Set;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -103,8 +104,13 @@ public final class NAltarRitualHandler {
                 nearest=altar; best=distance;
             }
         }
-        if(nearest!=null) PENDING.computeIfAbsent(level,key->new HashMap<>())
-                .putIfAbsent(entity.getUUID(),new PendingDeath(entity,nearest));
+        if (nearest != null) {
+            var killer = event.getSource().getEntity() instanceof ServerPlayer direct ? direct : entity.getKillCredit();
+            UUID contributor = killer instanceof ServerPlayer player && !player.isFakePlayer() && !player.isSpectator()
+                    ? player.getUUID() : null;
+            PENDING.computeIfAbsent(level,key->new HashMap<>())
+                    .putIfAbsent(entity.getUUID(),new PendingDeath(entity,nearest,contributor));
+        }
     }
 
     @SubscribeEvent
@@ -116,7 +122,7 @@ public final class NAltarRitualHandler {
         for(var death:deaths.values()) {
             Entity.RemovalReason reason=death.entity.getRemovalReason();
             if(!death.entity.isAlive() && (death.entity.getPose()==Pose.DYING || reason==Entity.RemovalReason.KILLED)) {
-                death.altar.acceptSacrifice(death.entity.getUUID());
+                death.altar.acceptSacrifice(death.entity.getUUID(), death.contributor);
             }
         }
     }
@@ -130,5 +136,5 @@ public final class NAltarRitualHandler {
         if(event.getLevel() instanceof ServerLevel level) { ALTARS.remove(level); PENDING.remove(level); REPAIR.remove(level); }
     }
     @SubscribeEvent public void onStop(ServerStoppedEvent event) { ALTARS.clear(); PENDING.clear(); REPAIR.clear(); }
-    private record PendingDeath(LivingEntity entity,NAltarBlockEntity altar) { }
+    private record PendingDeath(LivingEntity entity,NAltarBlockEntity altar,UUID contributor) { }
 }

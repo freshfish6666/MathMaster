@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "sticks",
+  "pattern": [
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "mathmaster:fairy_valley_planks"
+    }
+  },
+  "result": {
+    "id": "mathmaster:fairy_valley_stick",
+    "count": 4
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "parent": "mathmaster:algebra/scaffold",
+  "display": {
+    "icon": {
+      "id": "mathmaster:set",
+      "components": {
+        "minecraft:custom_data": {
+          "mathmaster_set_type": "algebra"
+        }
+      }
+    },
+    "title": {
+      "translate": "advancements.mathmaster.algebra.release.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.algebra.release.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

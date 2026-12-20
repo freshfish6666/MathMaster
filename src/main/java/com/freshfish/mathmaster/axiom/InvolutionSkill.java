@@ -6,7 +6,6 @@ import com.freshfish.mathmaster.intellect.EntityIntellectManager;
 import com.freshfish.mathmaster.intellect.InsightTargeting;
 import com.freshfish.mathmaster.intelligence.IntelligenceManager;
 import com.freshfish.mathmaster.network.InvolutionStatePayload;
-import com.freshfish.mathmaster.pollution.DigitalPollutionManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -79,8 +78,8 @@ public final class InvolutionSkill {
 
         Session session = new Session(player.level().dimension(), target.getUUID());
         SESSIONS.put(player.getUUID(), session);
-        player.getData(ModAttachments.AXIOM_SKILL_DATA).setInvolutionCooldownTicks(COOLDOWN_TICKS);
-        DigitalPollutionManager.add(player, POLLUTION_COST);
+        player.getData(ModAttachments.AXIOM_SKILL_DATA).setInvolutionCooldownTicks(AlgebraRing.cooldown(player, COOLDOWN_TICKS));
+        AxiomCasts.complete(player, AxiomDefinition.INVOLUTION, AlgebraRing.pollutionCost(player, POLLUTION_COST));
         // Pollution can synchronously kill the player and finish this session through the death event.
         if (!player.isAlive() || SESSIONS.get(player.getUUID()) != session) {
             return;

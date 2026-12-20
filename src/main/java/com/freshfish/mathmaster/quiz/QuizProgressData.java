@@ -27,6 +27,10 @@ public final class QuizProgressData implements INBTSerializable<CompoundTag> {
             new EnumMap<>(QuizBank.class);
     private final EnumMap<QuizBank, Deque<ResourceLocation>> recentCorrectByBank =
             new EnumMap<>(QuizBank.class);
+    // Server-only. A positive streak means correct answers, a negative one means misses.
+    private int answerStreak;
+    private final EnumMap<QuizBank, Map<ResourceLocation, Integer>> wrongOptionsByBank =
+            new EnumMap<>(QuizBank.class);
     private final int[] syncedCorrectCounts = new int[QuizBank.values().length];
     private final int[] syncedTotalCounts = new int[QuizBank.values().length];
 
@@ -56,6 +60,7 @@ public final class QuizProgressData implements INBTSerializable<CompoundTag> {
     }
 
     public void recordCorrect(QuizBank bank, ResourceLocation questionId) {
+        this.answerStreak = Math.min(30, Math.max(0, this.answerStreak) + 1);
         this.masteryByBank.get(bank).merge(
                 questionId,
                 1,
@@ -68,6 +73,21 @@ public final class QuizProgressData implements INBTSerializable<CompoundTag> {
         while (recent.size() > RECENT_CORRECT_LIMIT) {
             recent.removeFirst();
         }
+    }
+
+    int answerStreak() {
+        return this.answerStreak;
+    }
+
+    void recordWrong() {
+        this.answerStreak = Math.max(-5, Math.min(0, this.answerStreak) - 1);
+    }
+
+    boolean markWrongOption(QuizBank bank, ResourceLocation questionId, int option) {
+        int mask = this.wrongOptionsByBank.get(bank).merge(questionId, 1 << option, (a, b) -> a | b);
+        if (mask != 0b111) return false;
+        this.wrongOptionsByBank.values().forEach(Map::clear);
+        return true;
     }
 
     @Override
@@ -93,20 +113,36 @@ public final class QuizProgressData implements INBTSerializable<CompoundTag> {
                 recentList.add(StringTag.valueOf(questionId.toString()));
             }
             bankTag.put("recent_correct", recentList);
+            var wrongOptions = this.wrongOptionsByBank.get(bank);
+            if (!wrongOptions.isEmpty()) {
+                CompoundTag masks = new CompoundTag();
+                wrongOptions.forEach((id, mask) -> masks.putByte(id.toString(), mask.byteValue()));
+                bankTag.put("wrong_options", masks);
+            }
             banks.put(bank.dataId(), bankTag);
         }
 
         root.put("banks", banks);
+        root.putByte("answer_streak", (byte) this.answerStreak);
         return root;
     }
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag root) {
         clear();
+        this.answerStreak = Math.clamp(root.getByte("answer_streak"), -5, 30);
         CompoundTag banks = root.getCompound("banks");
 
         for (QuizBank bank : QuizBank.values()) {
             CompoundTag bankTag = banks.getCompound(bank.dataId());
+            CompoundTag masks = bankTag.getCompound("wrong_options");
+            for (String key : masks.getAllKeys()) {
+                ResourceLocation id = ResourceLocation.tryParse(key);
+                int mask = masks.getByte(key);
+                if (id != null && mask > 0 && mask < 0b111) {
+                    this.wrongOptionsByBank.get(bank).put(id, mask);
+                }
+            }
             ListTag masteryList = bankTag.getList("mastery", Tag.TAG_COMPOUND);
             Map<ResourceLocation, Integer> mastery = this.masteryByBank.get(bank);
             for (int index = 0; index < masteryList.size(); index++) {
@@ -134,9 +170,11 @@ public final class QuizProgressData implements INBTSerializable<CompoundTag> {
     private void clear() {
         this.masteryByBank.clear();
         this.recentCorrectByBank.clear();
+        this.answerStreak = 0;
         for (QuizBank bank : QuizBank.values()) {
             this.masteryByBank.put(bank, new HashMap<>());
             this.recentCorrectByBank.put(bank, new ArrayDeque<>());
+            this.wrongOptionsByBank.put(bank, new HashMap<>());
             this.syncedCorrectCounts[bank.ordinal()] = -1;
             this.syncedTotalCounts[bank.ordinal()] = -1;
         }

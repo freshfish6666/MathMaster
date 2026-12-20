@@ -1,30 +1,36 @@
 package com.freshfish.mathmaster.menu;
 
 import com.freshfish.mathmaster.axiom.AxiomDefinition;
+import com.freshfish.mathmaster.axiom.AxiomCaseContents;
 import com.freshfish.mathmaster.init.ModMenuTypes;
 import com.freshfish.mathmaster.item.AxiomCaseItem;
 import com.freshfish.mathmaster.item.StudyNoteItem;
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemContainerContents;
-
-import java.util.EnumSet;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class AxiomCaseMenu extends AbstractContainerMenu {
     private static final int PLAYER_SLOT_COUNT = 36;
+    public static final int ACTIVE_SLOT_Y = 36;
+    public static final int PASSIVE_SLOT_Y = 74;
+    public static final int PLAYER_INVENTORY_Y = 140;
+    public static final int HOTBAR_Y = 198;
+    public static final int IMAGE_HEIGHT = 222;
 
     private final Inventory playerInventory;
     private final SimpleContainer contents;
     private final ItemStack sourceStack;
     private final int capacity;
+    private final int sectionCapacity;
     private final int sourceSlot;
+    private final List<ItemStack> pendingReturns = new ArrayList<>();
 
     public AxiomCaseMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buffer) {
         this(containerId, inventory, buffer.readVarInt(), buffer.readVarInt(), true);
@@ -42,31 +48,44 @@ public final class AxiomCaseMenu extends AbstractContainerMenu {
             boolean clientSide
     ) {
         super(ModMenuTypes.AXIOM_CASE.get(), containerId);
-        if (capacity != 3 && capacity != 6 && capacity != 9) {
-            throw new IllegalArgumentException("Unsupported axiom case capacity: " + capacity);
-        }
         this.playerInventory = inventory;
-        this.capacity = capacity;
+        this.sectionCapacity = AxiomCaseItem.sectionCapacityForMenu(capacity);
+        this.capacity = this.sectionCapacity * 2;
         this.sourceSlot = sourceSlot;
         this.sourceStack = clientSide ? ItemStack.EMPTY : inventory.getItem(sourceSlot);
-        this.contents = new SimpleContainer(capacity);
+        this.contents = new SimpleContainer(this.capacity);
 
         if (!clientSide) {
-            loadContents(this.sourceStack, this.contents);
-            ejectDuplicateActiveNotes(inventory, this.contents);
+            var snapshot = AxiomCaseContents.read(this.sourceStack);
+            for (int index = 0; index < this.capacity; index++) {
+                this.contents.setItem(index, snapshot.equipped().get(index));
+            }
+            for (ItemStack original : snapshot.overflow()) {
+                ItemStack returned = original.copy();
+                inventory.add(returned);
+                if (!returned.isEmpty()) {
+                    var dropped = inventory.player.drop(returned.copy(), false);
+                    if (dropped == null || !dropped.isAddedToLevel()) this.pendingReturns.add(returned);
+                }
+            }
             saveContents();
             this.contents.addListener(ignored -> saveContents());
         }
 
-        int caseStartX = 8 + (9 - capacity) * 9;
-        for (int index = 0; index < capacity; index++) {
+        int caseStartX = 8 + (9 - this.sectionCapacity) * 9;
+        for (int index = 0; index < this.capacity; index++) {
             int slotIndex = index;
-            this.addSlot(new Slot(this.contents, slotIndex, caseStartX + slotIndex * 18, 27) {
+            boolean active = index < this.sectionCapacity;
+            this.addSlot(new Slot(this.contents, slotIndex,
+                    caseStartX + index % this.sectionCapacity * 18, active ? ACTIVE_SLOT_Y : PASSIVE_SLOT_Y) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return StudyNoteItem.getAxiom(stack)
-                            .map(axiom -> !axiom.isActive()
-                                    || !hasActiveCategory(axiom.category(), slotIndex))
+                    return StudyNoteItem.getAxiomNote(stack)
+                            .filter(note -> note.definition().acceptsNoteLevel(note.level()))
+                            .map(note -> AxiomCaseContents.accepts(note.definition(), active)
+                                    && !(com.freshfish.mathmaster.axiom.GeometricPrism.isGeometry(note.definition())
+                                            && com.freshfish.mathmaster.axiom.GeometricPrism.isEquipped(inventory.player))
+                                    && (!active || !hasActiveCategory(note.definition().category(), slotIndex)))
                             .orElse(false);
                 }
 
@@ -80,12 +99,14 @@ public final class AxiomCaseMenu extends AbstractContainerMenu {
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
                 int inventorySlot = column + row * 9 + 9;
-                this.addSlot(playerSlot(inventory, inventorySlot, 8 + column * 18, 72 + row * 18));
+                this.addSlot(playerSlot(inventory, inventorySlot, 8 + column * 18, PLAYER_INVENTORY_Y + row * 18));
             }
         }
         for (int column = 0; column < 9; column++) {
-            this.addSlot(playerSlot(inventory, column, 8 + column * 18, 130));
+            this.addSlot(playerSlot(inventory, column, 8 + column * 18, HOTBAR_Y));
         }
+        if (!clientSide && inventory.player instanceof net.minecraft.server.level.ServerPlayer player
+                && com.freshfish.mathmaster.axiom.GeometricPrism.isEquipped(player)) ejectGeometry(player);
     }
 
     private Slot playerSlot(Inventory inventory, int inventorySlot, int x, int y) {
@@ -102,43 +123,43 @@ public final class AxiomCaseMenu extends AbstractContainerMenu {
         };
     }
 
-    private static void loadContents(ItemStack source, SimpleContainer target) {
-        ItemContainerContents stored = source.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-        NonNullList<ItemStack> items = NonNullList.withSize(target.getContainerSize(), ItemStack.EMPTY);
-        stored.copyInto(items);
-        for (int index = 0; index < items.size(); index++) {
-            target.setItem(index, items.get(index));
-        }
-    }
+    public boolean isSource(ItemStack stack) { return this.sourceStack == stack; }
 
-    private static void ejectDuplicateActiveNotes(Inventory inventory, SimpleContainer contents) {
-        EnumSet<AxiomDefinition.AxiomCategory> activeCategories =
-                EnumSet.noneOf(AxiomDefinition.AxiomCategory.class);
-        for (int index = 0; index < contents.getContainerSize(); index++) {
-            ItemStack note = contents.getItem(index);
-            var axiom = StudyNoteItem.getAxiom(note);
-            if (axiom.isEmpty() || !axiom.get().isActive()) {
-                continue;
+    public void ejectGeometry(net.minecraft.server.level.ServerPlayer player) {
+        boolean changed = false;
+        for (int index = 0; index < this.capacity; index++) {
+            ItemStack note = this.contents.getItem(index);
+            if (StudyNoteItem.getAxiom(note).filter(com.freshfish.mathmaster.axiom.GeometricPrism::isGeometry).isPresent()) {
+                this.contents.setItem(index, ItemStack.EMPTY);
+                com.freshfish.mathmaster.axiom.GeometricPrism.returnNote(player, note, this.pendingReturns);
+                changed = true;
             }
-            if (activeCategories.add(axiom.get().category())) {
-                continue;
-            }
-            ItemStack duplicate = contents.removeItemNoUpdate(index);
-            if (!inventory.add(duplicate)) {
-                inventory.player.drop(duplicate, false);
-            }
+        }
+        if (changed) {
+            saveContents();
+            broadcastChanges();
         }
     }
 
     private void saveContents() {
         if (!this.sourceStack.isEmpty()) {
-            this.sourceStack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(this.contents.getItems()));
+            AxiomCaseContents.save(this.sourceStack, this.contents.getItems(), this.pendingReturns);
             this.playerInventory.setChanged();
         }
     }
 
     public int getCapacity() {
         return this.capacity;
+    }
+
+    public int getSectionCapacity() { return this.sectionCapacity; }
+
+    public int getStoredCount(boolean active) {
+        int count = 0;
+        for (int index = active ? 0 : this.sectionCapacity; index < (active ? this.sectionCapacity : this.capacity); index++) {
+            if (!this.contents.getItem(index).isEmpty()) count++;
+        }
+        return count;
     }
 
     public ItemStack getCaseItem(int index) {
@@ -163,7 +184,7 @@ public final class AxiomCaseMenu extends AbstractContainerMenu {
     }
 
     private boolean hasActiveCategory(AxiomDefinition.AxiomCategory category, int excludedSlot) {
-        for (int index = 0; index < this.contents.getContainerSize(); index++) {
+        for (int index = 0; index < this.sectionCapacity; index++) {
             if (index == excludedSlot) {
                 continue;
             }
@@ -185,6 +206,13 @@ public final class AxiomCaseMenu extends AbstractContainerMenu {
     }
 
     @Override
+    public void clicked(int slotId, int button, ClickType clickType, Player player) {
+        // Number-key/offhand swaps must not move the case out of its locked source slot.
+        if (clickType == ClickType.SWAP && button == this.sourceSlot) return;
+        super.clicked(slotId, button, clickType, player);
+    }
+
+    @Override
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = this.slots.get(index);
         if (!slot.hasItem() || !slot.mayPickup(player)) {
@@ -201,7 +229,10 @@ public final class AxiomCaseMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else if (StudyNoteItem.hasAxiom(stack)) {
-            if (!this.moveItemStackTo(stack, 0, this.capacity, false)) {
+            var axiom = StudyNoteItem.getAxiom(stack).orElseThrow();
+            int start = axiom.isActive() ? 0 : this.sectionCapacity;
+            int end = axiom.isActive() ? this.sectionCapacity : this.capacity;
+            if (!this.moveItemStackTo(stack, start, end, false)) {
                 return ItemStack.EMPTY;
             }
         } else if (index < playerInventoryEnd) {

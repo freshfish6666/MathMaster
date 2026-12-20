@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["CNC", "LPL", "OOO"],
+  "key": {
+    "C": {"item": "mathmaster:prime_core"},
+    "N": {"item": "minecraft:netherite_ingot"},
+    "L": {"item": "mathmaster:lingxu_block"},
+    "P": {"item": "mathmaster:prime_block"},
+    "O": {"item": "minecraft:obsidian"}
+  },
+  "result": {"id": "mathmaster:z_altar", "count": 1}
+}

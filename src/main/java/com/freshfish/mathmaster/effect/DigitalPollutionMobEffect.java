@@ -1,5 +1,7 @@
 package com.freshfish.mathmaster.effect;
 
+import com.freshfish.mathmaster.imprint.EquipmentImprint;
+import com.freshfish.mathmaster.imprint.ImprintAffix;
 import com.freshfish.mathmaster.intellect.EntityIntellectDefinition;
 import com.freshfish.mathmaster.intellect.EntityIntellectManager;
 import com.freshfish.mathmaster.intelligence.IntelligenceManager;
@@ -9,6 +11,7 @@ import com.freshfish.mathmaster.pollution.DigitalPollutionManager;
 import com.freshfish.mathmaster.pollution.PollutionExposure;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
@@ -35,9 +38,15 @@ public final class DigitalPollutionMobEffect extends MobEffect {
             return true;
         }
 
-        int effectLevel = PollutionExposure.effectiveLevel(entity,entity.getEffect(ModMobEffects.DIGITAL_POLLUTION));
+        int environment = PollutionExposure.environmentLevel(entity);
+        int external = PollutionExposure.externalLevel(entity, entity.getEffect(ModMobEffects.DIGITAL_POLLUTION));
+        int effectLevel = Math.max(environment, external);
         if (effectLevel <= 0) return true;
-        int interval = pollutionIntervalTicks(intellect,effectLevel);
+        double interval = pollutionIntervalTicks(intellect, effectLevel);
+        if (entity instanceof Player && environment > external) {
+            int multiplier = EquipmentImprint.activeMultiplier(entity, EquipmentSlot.HEAD, ImprintAffix.POLLUTION_TOLERANCE);
+            interval *= 1 + ImprintAffix.POLLUTION_TOLERANCE.value(multiplier);
+        }
         if (entity.getData(ModAttachments.DIGITAL_POLLUTION).tickPollutionEffect(interval)) {
             DigitalPollutionManager.add(entity,pollutionAmount(effectLevel) * (entity instanceof Player ? 1 : 2));
         }

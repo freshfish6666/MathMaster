@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:digital/zenith",
+  "display": {
+    "icon": {
+      "id": "mathmaster:returning_hourglass"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.digital.undo.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.digital.undo.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

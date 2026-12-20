@@ -1,0 +1,32 @@
+{
+  "parent": "mathmaster:end/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:purpur_pillar"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.end.hall.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.end.hall.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "location": {
+            "dimension": "minecraft:the_end",
+            "structures": "mathmaster:mathematics_hall"
+          }
+        }
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

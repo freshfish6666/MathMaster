@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:end/dream",
+  "display": {
+    "icon": {
+      "id": "minecraft:purple_bed"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.end.inception.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.end.inception.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

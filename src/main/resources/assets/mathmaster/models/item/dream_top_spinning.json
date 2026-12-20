@@ -1,0 +1,7 @@
+{
+  "parent": "mathmaster:item/dream_top",
+  "textures": {
+    "layer0": "mathmaster:item/dream_top_spinning"
+  },
+  "overrides": []
+}

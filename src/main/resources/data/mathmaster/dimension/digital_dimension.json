@@ -1,0 +1,96 @@
+{
+  "type": "mathmaster:digital_dimension",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "mathmaster:digital_dimension",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "mathmaster:digital_wasteland",
+          "parameters": {
+            "temperature": [0, 0.3499],
+            "humidity": 0,
+            "continentalness": [
+              0,
+              0.1599
+            ],
+            "erosion": [
+              0,
+              0.1799
+            ],
+            "depth": 1,
+            "weirdness": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "mathmaster:fairy_valley",
+          "parameters": {
+            "temperature": [0, 1],
+            "humidity": 0,
+            "continentalness": [
+              0.16,
+              1
+            ],
+            "erosion": [
+              0,
+              0.1799
+            ],
+            "depth": 1,
+            "weirdness": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "mathmaster:fractal_city",
+          "parameters": {
+            "temperature": [0, 1],
+            "humidity": 0,
+            "continentalness": [
+              0,
+              1
+            ],
+            "erosion": [
+              0.18,
+              1
+            ],
+            "depth": 1,
+            "weirdness": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "mathmaster:collatz_forest",
+          "parameters": {
+            "temperature": [0.35, 1],
+            "humidity": 0,
+            "continentalness": [0, 0.1599],
+            "erosion": [0, 0.1799],
+            "depth": 1,
+            "weirdness": 0,
+            "offset": 0
+          }
+        },
+        {
+          "biome": "mathmaster:subterranean_sea",
+          "parameters": {
+            "temperature": [0, 1],
+            "humidity": 0,
+            "continentalness": [
+              0,
+              1
+            ],
+            "erosion": [
+              0,
+              1
+            ],
+            "depth": -1,
+            "weirdness": 0,
+            "offset": 0
+          }
+        }
+      ]
+    }
+  }
+}

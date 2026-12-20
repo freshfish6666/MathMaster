@@ -1,0 +1,11 @@
+{
+  "structures": [{"structure": "mathmaster:mathematics_hall", "weight": 1}],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 40,
+    "separation": 20,
+    "spread_type": "triangular",
+    "frequency": 1.0,
+    "salt": 184735440
+  }
+}

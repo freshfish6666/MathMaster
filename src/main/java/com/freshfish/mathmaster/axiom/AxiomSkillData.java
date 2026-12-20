@@ -2,9 +2,30 @@ package com.freshfish.mathmaster.axiom;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.damagesource.CombatTracker;
 import net.neoforged.neoforge.common.util.INBTSerializable;
 
+import java.util.EnumSet;
+
 public final class AxiomSkillData implements INBTSerializable<CompoundTag> {
+    // Runtime only. No saved progress across death or reconnect, and no ticking while idle.
+    private final EnumSet<AxiomDefinition> combatCasts = EnumSet.noneOf(AxiomDefinition.class);
+    private long combatUntil = Long.MIN_VALUE;
+
+    void onCombatHit(long time) {
+        if (time > combatUntil) combatCasts.clear();
+        combatUntil = time + CombatTracker.RESET_COMBAT_STATUS_TIME;
+    }
+
+    boolean thirdDistinctCast(long time, AxiomDefinition axiom) {
+        return time <= combatUntil && axiom.isActive() && combatCasts.add(axiom) && combatCasts.size() == 3;
+    }
+
+    void endCombat() {
+        combatUntil = Long.MIN_VALUE;
+        combatCasts.clear();
+    }
+
     private int additionCommutativityCooldownTicks;
     private int additiveInverseCooldownTicks;
     private int euclidPrimeInfinityCooldownTicks;
@@ -13,6 +34,9 @@ public final class AxiomSkillData implements INBTSerializable<CompoundTag> {
     private int geodesicCooldownTicks;
     private int returnCooldownTicks;
     private int primeComboCooldownTicks;
+    private int prismCooldownTicks;
+    public int getPrismCooldownTicks() { return this.prismCooldownTicks; }
+    public void setPrismCooldownTicks(int ticks) { this.prismCooldownTicks = Math.max(0, ticks); }
 
     public int getPrimeComboCooldownTicks() { return this.primeComboCooldownTicks; }
     public void setPrimeComboCooldownTicks(int ticks) { this.primeComboCooldownTicks = Math.max(0,ticks); }
@@ -63,7 +87,7 @@ public final class AxiomSkillData implements INBTSerializable<CompoundTag> {
     }
 
     public boolean hasCooldowns() {
-        return this.additionCommutativityCooldownTicks > 0
+        return this.prismCooldownTicks > 0 || this.additionCommutativityCooldownTicks > 0
                 || this.additiveInverseCooldownTicks > 0
                 || this.euclidPrimeInfinityCooldownTicks > 0
                 || this.playfairCooldownTicks > 0
@@ -74,6 +98,7 @@ public final class AxiomSkillData implements INBTSerializable<CompoundTag> {
     }
 
     public void tickCooldowns() {
+        if (this.prismCooldownTicks > 0) this.prismCooldownTicks--;
         if (this.primeComboCooldownTicks > 0) this.primeComboCooldownTicks--;
         if (this.returnCooldownTicks > 0) this.returnCooldownTicks--;
         if (this.geodesicCooldownTicks > 0) {
@@ -97,6 +122,7 @@ public final class AxiomSkillData implements INBTSerializable<CompoundTag> {
     }
 
     public void clearCooldowns() {
+        this.prismCooldownTicks = 0;
         this.primeComboCooldownTicks = 0;
         this.returnCooldownTicks = 0;
         this.geodesicCooldownTicks = 0;
@@ -110,6 +136,7 @@ public final class AxiomSkillData implements INBTSerializable<CompoundTag> {
     @Override
     public CompoundTag serializeNBT(HolderLookup.Provider provider) {
         CompoundTag tag = new CompoundTag();
+        tag.putInt("prism_beam_cooldown", this.prismCooldownTicks);
         tag.putInt("prime_combo_cooldown", this.primeComboCooldownTicks);
         tag.putInt("addition_commutativity_cooldown", this.additionCommutativityCooldownTicks);
         tag.putInt("additive_inverse_cooldown", this.additiveInverseCooldownTicks);
@@ -124,6 +151,8 @@ public final class AxiomSkillData implements INBTSerializable<CompoundTag> {
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
+        endCombat();
+        this.prismCooldownTicks = Math.max(0, tag.getInt("prism_beam_cooldown"));
         this.primeComboCooldownTicks = Math.max(0,tag.getInt("prime_combo_cooldown"));
         this.returnCooldownTicks = Math.max(0, tag.getInt("return_cooldown"));
         this.returnAnchors.load(tag.getCompound("return_anchors"));

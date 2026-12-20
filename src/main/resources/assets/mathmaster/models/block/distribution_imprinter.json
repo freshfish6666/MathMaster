@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "mathmaster:block/distribution_imprinter_side",
+    "down": "minecraft:block/polished_deepslate",
+    "up": "mathmaster:block/distribution_imprinter_top",
+    "north": "mathmaster:block/distribution_imprinter_side",
+    "east": "mathmaster:block/distribution_imprinter_side",
+    "south": "mathmaster:block/distribution_imprinter_side",
+    "west": "mathmaster:block/distribution_imprinter_side"
+  }
+}

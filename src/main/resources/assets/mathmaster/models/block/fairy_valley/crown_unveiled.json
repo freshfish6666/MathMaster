@@ -1,0 +1,138 @@
+{
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "skin": "mathmaster:block/fairy_valley/crown_unveiled",
+    "strand": "mathmaster:block/fairy_valley/crown_tendon",
+    "particle": "mathmaster:block/fairy_valley/crown_unveiled"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#skin"
+        },
+        "down": {
+          "texture": "#skin"
+        },
+        "north": {
+          "texture": "#skin"
+        },
+        "south": {
+          "texture": "#skin"
+        },
+        "west": {
+          "texture": "#skin"
+        },
+        "east": {
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        4
+      ],
+      "to": [
+        6,
+        13,
+        12
+      ],
+      "faces": {
+        "up": {
+          "texture": "#strand"
+        },
+        "down": {
+          "texture": "#strand"
+        },
+        "north": {
+          "texture": "#strand"
+        },
+        "south": {
+          "texture": "#strand"
+        },
+        "west": {
+          "texture": "#strand"
+        },
+        "east": {
+          "texture": "#strand"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        2,
+        2
+      ],
+      "to": [
+        12,
+        16,
+        5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#strand"
+        },
+        "down": {
+          "texture": "#strand"
+        },
+        "north": {
+          "texture": "#strand"
+        },
+        "south": {
+          "texture": "#strand"
+        },
+        "west": {
+          "texture": "#strand"
+        },
+        "east": {
+          "texture": "#strand"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        4,
+        8
+      ],
+      "to": [
+        15,
+        16,
+        12
+      ],
+      "faces": {
+        "up": {
+          "texture": "#skin"
+        },
+        "down": {
+          "texture": "#skin"
+        },
+        "north": {
+          "texture": "#skin"
+        },
+        "south": {
+          "texture": "#skin"
+        },
+        "west": {
+          "texture": "#skin"
+        },
+        "east": {
+          "texture": "#skin"
+        }
+      }
+    }
+  ]
+}

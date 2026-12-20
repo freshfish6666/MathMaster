@@ -41,6 +41,8 @@ public final class NAltarMusicController {
 
     private NAltarMusicController() {}
 
+    public static boolean ownsMusic() { return sequence.running(); }
+
     @SubscribeEvent
     public static void onTick(ClientTickEvent.Post event) {
         var minecraft = Minecraft.getInstance();
@@ -58,9 +60,10 @@ public final class NAltarMusicController {
             watchedLevel = level;
             return;
         }
-        if (minecraft.isPaused()) return;
+        if (minecraft.isPaused() || !NAltarBlock.allowedDimension(level)) return;
         // Boss music takes focus; preserve the accepted altar loop/outro behavior otherwise.
-        if (GeometryHolderMusicController.ownsMusic()) {
+        if (GeometryHolderMusicController.ownsMusic() || AlgebraCondemnedMusicController.ownsMusic()
+                || FourMusicController.ownsMusic()) {
             sequence.tick(false, false, false, seconds);
             origin = null;
             return;

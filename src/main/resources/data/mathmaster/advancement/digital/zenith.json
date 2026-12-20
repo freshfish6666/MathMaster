@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:digital/circle",
+  "display": {
+    "icon": {
+      "id": "mathmaster:celestial_dial"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.digital.zenith.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.digital.zenith.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

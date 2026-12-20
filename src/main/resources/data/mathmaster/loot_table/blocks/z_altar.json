@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:block",
+  "pools": [{
+    "rolls": 1,
+    "entries": [{"type": "minecraft:item", "name": "mathmaster:z_altar"}],
+    "conditions": [
+      {"condition": "minecraft:block_state_property", "block": "mathmaster:z_altar", "properties": {"part": "lower_left"}},
+      {"condition": "minecraft:survives_explosion"}
+    ]
+  }]
+}

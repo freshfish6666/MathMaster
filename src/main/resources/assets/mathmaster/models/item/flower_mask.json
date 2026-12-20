@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mathmaster:item/flower_mask"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "mathmaster:flower_mask_tier": 0.33
+      },
+      "model": "mathmaster:item/flower_mask_1"
+    },
+    {
+      "predicate": {
+        "mathmaster:flower_mask_tier": 0.66
+      },
+      "model": "mathmaster:item/flower_mask_2"
+    },
+    {
+      "predicate": {
+        "mathmaster:flower_mask_tier": 1
+      },
+      "model": "mathmaster:item/flower_mask_3"
+    }
+  ]
+}

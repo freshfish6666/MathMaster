@@ -1,5 +1,5 @@
 {
-  "parent": "mathmaster:quiz/root",
+  "parent": "mathmaster:quiz/complete_senior_high",
   "display": {
     "icon": {
       "id": "mathmaster:advanced_math_workbook"

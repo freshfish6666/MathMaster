@@ -1,5 +1,6 @@
 package com.freshfish.mathmaster.block.entity;
 
+import com.freshfish.mathmaster.advancement.MathAdvancements;
 import com.freshfish.mathmaster.block.NAltarBlock;
 import com.freshfish.mathmaster.config.MathMasterConfig;
 import com.freshfish.mathmaster.init.ModBlockEntities;
@@ -13,7 +14,9 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -26,6 +29,7 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -45,6 +49,7 @@ public final class NAltarBlockEntity extends BlockEntity {
     private int pulseTicks;
     private boolean indexed;
     private final Set<UUID> counted=new HashSet<>();
+    private final Set<UUID> contributors=new HashSet<>();
 
     public NAltarBlockEntity(BlockPos pos,BlockState state) { super(ModBlockEntities.N_ALTAR.get(),pos,state); }
 
@@ -52,33 +57,37 @@ public final class NAltarBlockEntity extends BlockEntity {
 
     public boolean isBloodSacrifice() {
         return level instanceof ServerLevel && !isRemoved() && getBlockState().is(ModBlocks.N_ALTAR.get())
-                && level.getBlockState(worldPosition.below()).is(ModBlocks.LINGXU_BLOCK.get());
+                && NAltarBlock.hasBloodBase(level, worldPosition);
     }
 
     private void synchronizeMode() {
+        if (!(level instanceof ServerLevel server)) return;
         boolean blood=isBloodSacrifice();
-        if(level instanceof ServerLevel server && getBlockState().getValue(NAltarBlock.BLOOD_SACRIFICE)!=blood) {
-            server.setBlockAndUpdate(worldPosition,getBlockState().setValue(NAltarBlock.BLOOD_SACRIFICE,blood));
-        }
+        boolean dormant = !NAltarBlock.allowedDimension(server);
+        if (dormant) pulseTicks = 0;
+        syncHalf(server, worldPosition, getBlockState(), blood, dormant);
         // Structure placement can update the lower half after the upper half's final shape pass.
-        if(level instanceof ServerLevel server) {
-            BlockState upper=server.getBlockState(worldPosition.above());
-            if(upper.is(ModBlocks.N_ALTAR.get())
-                    && upper.getValue(NAltarBlock.HALF)==net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER
-                    && upper.getValue(NAltarBlock.BLOOD_SACRIFICE)!=blood) {
-                server.setBlockAndUpdate(worldPosition.above(),upper.setValue(NAltarBlock.BLOOD_SACRIFICE,blood));
-            }
+        BlockPos above = worldPosition.above();
+        BlockState upper = server.getBlockState(above);
+        if (upper.is(ModBlocks.N_ALTAR.get()) && upper.getValue(NAltarBlock.HALF) == DoubleBlockHalf.UPPER) {
+            syncHalf(server, above, upper, blood, dormant);
         }
-        if(blood!=active) {
+        if(blood!=active || dormant && (offerings != 0 || !counted.isEmpty())) {
             active=blood;
             offerings=0;
             counted.clear();
+            contributors.clear();
             setChanged();
         }
-        if(level instanceof ServerLevel server) {
-            if(blood && !indexed) { NAltarRitualHandler.register(server,this); indexed=true; }
-            else if(!blood && indexed) { NAltarRitualHandler.unregister(server,worldPosition); indexed=false; }
-        }
+        if(blood && !indexed) { NAltarRitualHandler.register(server,this); indexed=true; }
+        else if(!blood && indexed) { NAltarRitualHandler.unregister(server,worldPosition); indexed=false; }
+    }
+
+    private static void syncHalf(ServerLevel server, BlockPos pos, BlockState state, boolean blood, boolean dormant) {
+        // Older saves can contain both the active rune and the pulse light outside the Overworld.
+        BlockState desired = state.setValue(NAltarBlock.BLOOD_SACRIFICE, blood);
+        if (dormant) desired = desired.setValue(NAltarBlock.SACRIFICE_GLOW, 0);
+        if (state != desired) server.setBlockAndUpdate(pos, desired);
     }
 
     public static void serverTick(Level level,BlockPos pos,BlockState state,NAltarBlockEntity altar) {
@@ -103,10 +112,15 @@ public final class NAltarBlockEntity extends BlockEntity {
     }
 
     public void acceptSacrifice(UUID id) {
+        acceptSacrifice(id, null);
+    }
+
+    public void acceptSacrifice(UUID id, UUID contributor) {
         if(isRemoved() || !(level instanceof ServerLevel) || !level.hasChunkAt(worldPosition)
                 || level.getBlockEntity(worldPosition)!=this) return;
         synchronizeMode();
         if(!active || !(level instanceof ServerLevel server) || !counted.add(id)) return;
+        if (contributor != null) contributors.add(contributor);
         offerings=Math.min(offerings+1,MathMasterConfig.nAltarOfferings());
         pulseTicks=40;
         server.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,worldPosition.getX()+.5,worldPosition.getY()+1,
@@ -118,6 +132,8 @@ public final class NAltarBlockEntity extends BlockEntity {
     private void finish(ServerLevel server) {
         BlockPos base=worldPosition.below();
         if(!server.getBlockState(base).is(ModBlocks.LINGXU_BLOCK.get())) return;
+        // Neighbor updates may reset the round as soon as the base is replaced.
+        var participants = Set.copyOf(contributors);
         if(!server.setBlockAndUpdate(base,Blocks.CHEST.defaultBlockState()
                 .setValue(ChestBlock.FACING,getBlockState().getValue(NAltarBlock.FACING)))) return;
         if(server.getBlockEntity(base) instanceof ChestBlockEntity chest) {
@@ -127,6 +143,7 @@ public final class NAltarBlockEntity extends BlockEntity {
             chest.applyComponentsFromItemStack(namedChest);
             chest.setLootTable(REWARD_TABLE,server.random.nextLong());
             chest.setChanged();
+            for (UUID player : participants) MathAdvancements.award(server.getServer(), player, "geometry/blood");
         }
         synchronizeMode();
     }
@@ -166,11 +183,19 @@ public final class NAltarBlockEntity extends BlockEntity {
         ListTag ids=new ListTag();
         for(UUID id:counted) ids.add(StringTag.valueOf(id.toString()));
         tag.put("CountedSacrifices",ids);
+        ListTag participants = new ListTag();
+        for (UUID player : contributors) participants.add(NbtUtils.createUUID(player));
+        tag.put("Contributors", participants);
     }
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider registries) {
         super.loadAdditional(tag,registries);
         offerings=Math.clamp(tag.getInt("Offerings"),0,4096);
         active=tag.getBoolean("BloodRoundActive");
+        contributors.clear();
+        var participants = tag.getList("Contributors", Tag.TAG_INT_ARRAY);
+        for (int i = 0; active && i < Math.min(offerings, participants.size()); i++) {
+            if (participants.getIntArray(i).length == 4) contributors.add(NbtUtils.loadUUID(participants.get(i)));
+        }
         counted.clear();
         for(var entry:tag.getList("CountedSacrifices",8)) {
             if(counted.size()>=4096) break;

@@ -1,5 +1,6 @@
 package com.freshfish.mathmaster.item;
 
+import com.freshfish.mathmaster.advancement.MathAdvancements;
 import com.freshfish.mathmaster.intellect.EntityIntellectDefinition;
 import com.freshfish.mathmaster.intellect.EntityIntellectManager;
 import com.freshfish.mathmaster.intellect.InsightQuestionManager;
@@ -8,6 +9,8 @@ import com.freshfish.mathmaster.intelligence.IntelligenceManager;
 import com.freshfish.mathmaster.menu.InsightQuizMenu;
 import com.freshfish.mathmaster.network.InsightFailurePayload;
 import com.freshfish.mathmaster.network.SelfInsightPayload;
+import com.freshfish.mathmaster.network.DigitalPollutionCapacityPayload;
+import com.freshfish.mathmaster.pollution.DigitalPollutionManager;
 import com.freshfish.mathmaster.init.ModAttachments;
 import com.freshfish.mathmaster.intelligence.IntelligenceData;
 import net.minecraft.ChatFormatting;
@@ -226,6 +229,7 @@ public final class LingxuMirrorItem extends Item {
 
     private static void openSelfInsight(ServerPlayer player) {
         IntelligenceData intelligence = player.getData(ModAttachments.INTELLIGENCE);
+        DigitalPollutionCapacityPayload.sync(player, DigitalPollutionManager.capacity(player));
         PacketDistributor.sendToPlayer(player, new SelfInsightPayload(
                 player.getGameProfile().getName(),
                 player.getUUID().toString(),
@@ -234,6 +238,7 @@ public final class LingxuMirrorItem extends Item {
                 intelligence.getXpNeededForNextIq(),
                 player.getData(ModAttachments.DIGITAL_POLLUTION).getValue()
         ));
+        MathAdvancements.award(player, "insight/self");
     }
 
     @Override

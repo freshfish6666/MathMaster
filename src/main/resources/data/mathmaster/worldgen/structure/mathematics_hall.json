@@ -1,0 +1,8 @@
+{
+  "type": "mathmaster:mathematics_hall",
+  "biomes": "#mathmaster:has_structure/mathematics_hall",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "mathmaster:mathematics_hall"
+}

@@ -19,6 +19,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.EntityBlock;
@@ -58,6 +59,16 @@ public final class NAltarBlock extends DoublePlantBlock implements EntityBlock {
 
     @Override public MapCodec<NAltarBlock> codec() { return CODEC; }
 
+    public static boolean allowedDimension(LevelAccessor access) {
+        // Shape updates can also run against the region placing a trial structure.
+        if (access instanceof Level level) return Level.OVERWORLD.equals(level.dimension());
+        return access instanceof ServerLevelAccessor region && Level.OVERWORLD.equals(region.getLevel().dimension());
+    }
+
+    public static boolean hasBloodBase(LevelAccessor level, BlockPos lower) {
+        return allowedDimension(level) && level.getBlockState(lower.below()).is(ModBlocks.LINGXU_BLOCK.get());
+    }
+
     @Override protected ItemInteractionResult useItemOn(ItemStack stack,BlockState state,Level level,
                                                         BlockPos pos,Player player,InteractionHand hand,BlockHitResult hit) {
         return NAltarOfferings.INSTANCE.offer(stack,state,level,pos,player,hand);
@@ -65,6 +76,7 @@ public final class NAltarBlock extends DoublePlantBlock implements EntityBlock {
 
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,
                                                         Player player,BlockHitResult hit) {
+        if (!allowedDimension(level)) return NAltarOfferings.unavailable(level, player).result();
         // Keep unknown held items and off-hand interactions on their existing vanilla path.
         if (!player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty()) return InteractionResult.PASS;
         BlockPos lower=state.getValue(HALF)==DoubleBlockHalf.UPPER ? pos.below() : pos;
@@ -77,17 +89,15 @@ public final class NAltarBlock extends DoublePlantBlock implements EntityBlock {
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState state = super.getStateForPlacement(context);
         return state == null ? null : state.setValue(FACING,context.getHorizontalDirection().getOpposite())
-                .setValue(BLOOD_SACRIFICE,context.getLevel().getBlockState(context.getClickedPos().below()).is(ModBlocks.LINGXU_BLOCK.get()));
+                .setValue(BLOOD_SACRIFICE,hasBloodBase(context.getLevel(), context.getClickedPos()));
     }
 
     @Override protected BlockState updateShape(BlockState state,Direction direction,BlockState neighbor,
                                                LevelAccessor level,BlockPos pos,BlockPos neighborPos) {
         BlockState updated=super.updateShape(state,direction,neighbor,level,pos,neighborPos);
         if(!updated.is(this)) return updated;
-        if(updated.getValue(HALF)==DoubleBlockHalf.LOWER) {
-            return updated.setValue(BLOOD_SACRIFICE,level.getBlockState(pos.below()).is(ModBlocks.LINGXU_BLOCK.get()));
-        }
-        return updated.setValue(BLOOD_SACRIFICE,level.getBlockState(pos.below()).getValue(BLOOD_SACRIFICE));
+        BlockPos lower = updated.getValue(HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
+        return updated.setValue(BLOOD_SACRIFICE, hasBloodBase(level, lower));
     }
 
     @Override public void setPlacedBy(Level level,BlockPos pos,BlockState state,LivingEntity placer,ItemStack stack) {

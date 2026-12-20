@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:digital/imprint",
+  "display": {
+    "icon": {
+      "id": "mathmaster:lingxu_sword"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.digital.steve.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.digital.steve.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

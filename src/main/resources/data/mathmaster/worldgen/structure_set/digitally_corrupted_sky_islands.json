@@ -1,0 +1,11 @@
+{
+  "structures": [{"structure": "mathmaster:ruins/digitally_corrupted_sky_island", "weight": 1}],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 20,
+    "separation": 11,
+    "spread_type": "triangular",
+    "frequency": 0.33333334,
+    "salt": 184735417
+  }
+}

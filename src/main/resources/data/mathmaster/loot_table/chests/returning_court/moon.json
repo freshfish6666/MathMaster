@@ -1,0 +1,128 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "mathmaster:chests/returning_court/moon",
+  "pools": [
+    {
+      "name": "ender_pearl",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:ender_pearl",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 3, "max": 6}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "long_night_vision",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.65}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:potion",
+          "functions": [
+            {
+              "function": "minecraft:set_potion",
+              "id": "minecraft:long_night_vision"
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 1, "max": 2}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "long_water_breathing",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:potion",
+          "functions": [
+            {
+              "function": "minecraft:set_potion",
+              "id": "minecraft:long_water_breathing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cooked_salmon",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.6}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:cooked_salmon",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 6, "max": 12}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lapis_lazuli",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.6}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:lapis_lazuli",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 5, "max": 12}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "prime_nugget",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.45}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:prime_nugget",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 2, "max": 5}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "diamond",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.3}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 1, "max": 3}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

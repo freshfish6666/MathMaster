@@ -1,0 +1,9 @@
+{
+  "structures": [{ "structure": "mathmaster:collatz_treehouse", "weight": 1 }],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 48,
+    "separation": 47,
+    "salt": 40978571
+  }
+}

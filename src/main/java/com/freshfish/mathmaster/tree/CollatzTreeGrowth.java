@@ -1,5 +1,6 @@
 package com.freshfish.mathmaster.tree;
 
+import com.freshfish.mathmaster.block.CollatzSaplingBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -16,10 +17,17 @@ public final class CollatzTreeGrowth {
     public static final int MAX_LOGS = 16384;
     public static final int MAX_ENDPOINTS = 50;
     public static final int MAX_RADIUS = 96;
+    static final int FOREST_RADIUS = 14;
+    static final int FOREST_HEIGHT = 24;
+    static final int FOREST_LOGS = 160;
+    static final int FOREST_FORKS = 2;
 
     @SubscribeEvent
     public void tick(LevelTickEvent.Post event) {
-        if (event.getLevel() instanceof ServerLevel level) CollatzTreeSavedData.get(level).tick(level);
+        if (event.getLevel() instanceof ServerLevel level) {
+            CollatzSaplingProximity.tick(level);
+            CollatzTreeSavedData.get(level).tick(level);
+        }
     }
 
     public static void removed(Level level, BlockPos pos) {
@@ -34,16 +42,29 @@ public final class CollatzTreeGrowth {
         var soil = level.getBlockState(sapling.below());
         if (!soil.is(net.minecraft.tags.BlockTags.DIRT)
                 && !(soil.getBlock() instanceof net.minecraft.world.level.block.FarmBlock)) return;
+        boolean forest = level.getBlockState(sapling).getValue(CollatzSaplingBlock.NATURAL);
+        var trees = CollatzTreeSavedData.get(level);
+        var planter = forest ? null : trees.forgetPlanter(sapling);
+        int initial = forest ? forestInitial(level.random.nextInt(100)) : 5 + level.random.nextInt(6);
         // Replace the sapling first, avoiding a soil-change survival update dropping a duplicate sapling.
         level.setBlockAndUpdate(sapling, family.log().defaultBlockState());
         level.setBlockAndUpdate(sapling.below(), family.root().defaultBlockState());
-        CollatzTreeSavedData.get(level).start(sapling.below(), 5 + level.random.nextInt(6), level.getGameTime());
+        trees.start(sapling.below(), initial, level.getGameTime(), forest, planter);
+    }
+
+    // Increasing expected unblocked wood volume under the usual branching rules.
+    static int forestInitial(int roll) {
+        if (roll < 40) return 8;
+        if (roll < 65) return 5;
+        if (roll < 83) return 10;
+        return roll < 95 ? 6 : 7;
     }
 
     static Direction choose(ServerLevel level, CollatzTreeSavedData.Tree tree, CollatzTreeSavedData.Branch branch) {
         if (branch.firstStep) {
             BlockPos next = branch.tip.relative(branch.direction);
-            return available(level, tree.root, next) ? branch.direction : null;
+            return inRange(level, tree, next) && level.hasChunkAt(next) && level.getBlockState(next).isAir()
+                    ? branch.direction : null;
         }
         var directions = new java.util.ArrayList<Direction>();
         for (Direction d : Direction.values()) if (d != branch.direction.getOpposite()) directions.add(d);
@@ -55,10 +76,7 @@ public final class CollatzTreeGrowth {
         }
         for (Direction d : directions) {
             BlockPos next = branch.tip.relative(d);
-            if (level.isOutsideBuildHeight(next) || !level.getWorldBorder().isWithinBounds(next)
-                    || Math.abs(next.getX() - tree.root.getX()) > MAX_RADIUS
-                    || Math.abs(next.getZ() - tree.root.getZ()) > MAX_RADIUS
-                    || Math.abs(next.getY() - tree.root.getY()) > MAX_RADIUS) continue;
+            if (!inRange(level, tree, next)) continue;
             // Never force-load a chunk or reroute merely because that chunk is unloaded.
             if (!level.hasChunkAt(next)) return null;
             if (level.getBlockState(next).isAir()) return d;
@@ -66,12 +84,12 @@ public final class CollatzTreeGrowth {
         return null;
     }
 
-    private static boolean available(ServerLevel level, BlockPos root, BlockPos next) {
-        return !level.isOutsideBuildHeight(next) && level.getWorldBorder().isWithinBounds(next)
-                && Math.abs(next.getX()-root.getX()) <= MAX_RADIUS
-                && Math.abs(next.getY()-root.getY()) <= MAX_RADIUS
-                && Math.abs(next.getZ()-root.getZ()) <= MAX_RADIUS
-                && level.hasChunkAt(next) && level.getBlockState(next).isAir();
+    private static boolean inRange(ServerLevel level, CollatzTreeSavedData.Tree tree, BlockPos next) {
+        if (level.isOutsideBuildHeight(next) || !level.getWorldBorder().isWithinBounds(next)) return false;
+        int radius = tree.forest ? FOREST_RADIUS : MAX_RADIUS;
+        int dy = next.getY() - tree.root.getY();
+        return Math.abs(next.getX() - tree.root.getX()) <= radius && Math.abs(next.getZ() - tree.root.getZ()) <= radius
+                && (tree.forest ? dy >= 0 && dy <= FOREST_HEIGHT : Math.abs(dy) <= MAX_RADIUS);
     }
 
     public static int forkCount(int roll, int budget) {

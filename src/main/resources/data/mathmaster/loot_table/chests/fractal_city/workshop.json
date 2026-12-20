@@ -1,0 +1,85 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "mathmaster:chests/fractal_city/workshop",
+  "pools": [
+    {
+      "name": "supplies",
+      "rolls": {"type": "minecraft:uniform", "min": 2, "max": 4},
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:copper_ingot",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 4}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:redstone",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 5}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:lapis_lazuli",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 4}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:coal",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 5}}]
+        }
+      ]
+    },
+    {
+      "name": "food",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.2}],
+      "entries": [
+        {"type": "minecraft:item", "name": "minecraft:bread"},
+        {"type": "minecraft:item", "name": "minecraft:cooked_beef"},
+        {"type": "minecraft:item", "name": "minecraft:baked_potato"},
+        {"type": "minecraft:item", "name": "minecraft:cooked_chicken"},
+        {"type": "minecraft:item", "name": "minecraft:cooked_salmon"}
+      ],
+      "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]
+    },
+    {
+      "name": "lingxu_ingot",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.1}],
+      "entries": [{"type": "minecraft:item", "name": "mathmaster:lingxu_ingot"}]
+    },
+    {
+      "name": "diamond",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.12}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]
+        }
+      ]
+    },
+    {
+      "name": "probability_core",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.15}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:probability_core",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]
+        }
+      ]
+    },
+    {
+      "name": "photo_fragment",
+      "rolls": 1,
+      "entries": [{"type": "mathmaster:city_photo_fragment"}]
+    }
+  ]
+}

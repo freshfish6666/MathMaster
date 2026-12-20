@@ -1,0 +1,10 @@
+{
+  "structures": [{ "structure": "mathmaster:zero_well", "weight": 1 }],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 5,
+    "separation": 1,
+    "salt": 40972577,
+    "locate_offset": [8, 0, 8]
+  }
+}

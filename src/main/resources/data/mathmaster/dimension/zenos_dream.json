@@ -1,0 +1,16 @@
+{
+  "type": "mathmaster:zenos_dream",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "structure_overrides": [],
+      "layers": [
+        {"height": 46, "block": "minecraft:air"},
+        {"height": 15, "block": "mathmaster:digitally_polluted_water"}
+      ],
+      "lakes": false,
+      "features": false,
+      "biome": "mathmaster:zenos_dream"
+    }
+  }
+}

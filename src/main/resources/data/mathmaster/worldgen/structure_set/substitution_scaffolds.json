@@ -1,0 +1,11 @@
+{
+  "structures": [{"structure": "mathmaster:trials/substitution_scaffold", "weight": 1}],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 40,
+    "separation": 12,
+    "frequency": 0.8,
+    "salt": 184735139,
+    "exclusion_zone": {"other_set": "minecraft:nether_complexes", "chunk_count": 6}
+  }
+}

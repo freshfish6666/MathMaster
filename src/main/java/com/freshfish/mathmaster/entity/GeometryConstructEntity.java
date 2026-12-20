@@ -1,5 +1,6 @@
 package com.freshfish.mathmaster.entity;
 
+import com.freshfish.mathmaster.event.MannequinJoint;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -77,7 +78,7 @@ public final class GeometryConstructEntity extends PathfinderMob implements Enem
         Player target = getTarget() instanceof Player player && eligible(player)
                 && distanceToSqr(player) <= LOSE_RANGE * LOSE_RANGE ? player : null;
         if (target == null && tickCount % 10 == 0) target = level().players().stream()
-                .filter(this::eligible).filter(p -> distanceToSqr(p) <= ACQUIRE_RANGE * ACQUIRE_RANGE)
+                .filter(this::eligible).filter(p -> MannequinJoint.withinSight(this, p, ACQUIRE_RANGE))
                 .filter(this::hasLineOfSight).min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
         setTarget(target);
         if (target == null) {

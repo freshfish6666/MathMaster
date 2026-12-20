@@ -7,8 +7,10 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -20,7 +22,7 @@ public final class InverseLinkSavedData extends SavedData {
     );
 
     private final Set<InversePair> links = new HashSet<>();
-    private final Set<UUID> pendingDeaths = new HashSet<>();
+    private final Map<UUID, PendingDeath> pendingDeaths = new HashMap<>();
 
     public static InverseLinkSavedData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
@@ -30,16 +32,16 @@ public final class InverseLinkSavedData extends SavedData {
         return this.links.stream().anyMatch(pair -> pair.contains(entityId));
     }
 
-    public boolean link(UUID first, UUID second) {
+    public boolean link(UUID first, UUID second, UUID caster) {
         if (first.equals(second) || this.isLinked(first) || this.isLinked(second)) {
             return false;
         }
-        this.links.add(InversePair.of(first, second));
+        this.links.add(InversePair.of(first, second, caster));
         this.setDirty();
         return true;
     }
 
-    public UUID breakLink(UUID entityId) {
+    public InversePair breakLink(UUID entityId) {
         InversePair pair = this.links.stream()
                 .filter(candidate -> candidate.contains(entityId))
                 .findFirst()
@@ -49,25 +51,22 @@ public final class InverseLinkSavedData extends SavedData {
         }
         this.links.remove(pair);
         this.setDirty();
-        return pair.other(entityId);
+        return pair;
     }
 
     public List<InversePair> links() {
         return List.copyOf(this.links);
     }
 
-    public void addPendingDeath(UUID entityId) {
-        if (this.pendingDeaths.add(entityId)) {
-            this.setDirty();
-        }
+    void addPendingDeath(UUID entityId, PendingDeath pending) {
+        this.pendingDeaths.put(entityId, pending);
+        this.setDirty();
     }
 
-    public boolean consumePendingDeath(UUID entityId) {
-        if (!this.pendingDeaths.remove(entityId)) {
-            return false;
-        }
-        this.setDirty();
-        return true;
+    PendingDeath consumePendingDeath(UUID entityId) {
+        PendingDeath pending = this.pendingDeaths.remove(entityId);
+        if (pending != null) this.setDirty();
+        return pending;
     }
 
     @Override
@@ -77,16 +76,18 @@ public final class InverseLinkSavedData extends SavedData {
             CompoundTag pairTag = new CompoundTag();
             pairTag.putUUID("first", pair.first);
             pairTag.putUUID("second", pair.second);
+            if (pair.caster != null) pairTag.putUUID("caster", pair.caster);
             linkTags.add(pairTag);
         }
         tag.put("links", linkTags);
 
         ListTag pendingTags = new ListTag();
-        for (UUID entityId : this.pendingDeaths) {
+        this.pendingDeaths.forEach((entityId, pending) -> {
             CompoundTag pendingTag = new CompoundTag();
             pendingTag.putUUID("entity", entityId);
+            if (pending.confirmedCaster != null) pendingTag.putUUID("caster", pending.confirmedCaster);
             pendingTags.add(pendingTag);
-        }
+        });
         tag.put("pending_deaths", pendingTags);
         return tag;
     }
@@ -100,7 +101,7 @@ public final class InverseLinkSavedData extends SavedData {
                 UUID first = pairTag.getUUID("first");
                 UUID second = pairTag.getUUID("second");
                 if (!first.equals(second)) {
-                    data.links.add(InversePair.of(first, second));
+                    data.links.add(InversePair.of(first, second, caster(pairTag)));
                 }
             }
         }
@@ -108,17 +109,29 @@ public final class InverseLinkSavedData extends SavedData {
         for (int index = 0; index < pendingTags.size(); index++) {
             CompoundTag pendingTag = pendingTags.getCompound(index);
             if (pendingTag.hasUUID("entity")) {
-                data.pendingDeaths.add(pendingTag.getUUID("entity"));
+                var pending = new PendingDeath();
+                pending.confirmedCaster = caster(pendingTag);
+                data.pendingDeaths.put(pendingTag.getUUID("entity"), pending);
             }
         }
         return data;
     }
 
-    public record InversePair(UUID first, UUID second) {
-        private static InversePair of(UUID first, UUID second) {
+    private static UUID caster(CompoundTag tag) {
+        return tag.hasUUID("caster") ? tag.getUUID("caster") : null;
+    }
+
+    // The second mob may die immediately, before the first death event is final.
+    static final class PendingDeath {
+        UUID confirmedCaster;
+        boolean partnerKilled;
+    }
+
+    public record InversePair(UUID first, UUID second, UUID caster) {
+        private static InversePair of(UUID first, UUID second, UUID caster) {
             return first.compareTo(second) <= 0
-                    ? new InversePair(first, second)
-                    : new InversePair(second, first);
+                    ? new InversePair(first, second, caster)
+                    : new InversePair(second, first, caster);
         }
 
         public boolean contains(UUID entityId) {

@@ -25,6 +25,7 @@ public final class GeometryHolderRangedAttacks {
     private static final EntityDataAccessor<Vector3f> LENGTHS=GeometryHolderEntity.RANGED_LENGTHS;
     private static final EntityDataAccessor<Float> FOURTH_LENGTH=GeometryHolderEntity.RANGED_FOURTH_LENGTH;
     private final GeometryHolderEntity boss;
+    private LivingEntity castTarget;
     private final GeometryHolderSkillPool skills = new GeometryHolderSkillPool(BEAM_CHARGE, BOMB_CHARGE, CROSS_CHARGE);
     private final Vec3[] bombVelocity={Vec3.ZERO,Vec3.ZERO,Vec3.ZERO};
     private final Vec3[] previousBomb={Vec3.ZERO,Vec3.ZERO,Vec3.ZERO};
@@ -53,6 +54,7 @@ public final class GeometryHolderRangedAttacks {
         builder.define(GeometryHolderEntity.RANGED_BOMB_MASK,0);
     }
     void reset() {
+        castTarget = null;
         skills.reset();clientBombMask=0;clearBombs();
         java.util.Arrays.fill(bombVelocity,Vec3.ZERO);java.util.Arrays.fill(previousBomb,Vec3.ZERO);java.util.Arrays.fill(clientBomb,Vec3.ZERO);
     }
@@ -94,6 +96,7 @@ public final class GeometryHolderRangedAttacks {
                 : phase()==BEAM_ACTIVE ? 1 : 0;
     }
     boolean start(LivingEntity target) {
+        castTarget = target;
         int phase=skills.pick(boss.getRandom());
         boss.setRangedAttack(phase,phase==BEAM_CHARGE ? BEAM_CHARGE_TICKS : 20);
         boss.setDeltaMovement(Vec3.ZERO); aim(target);
@@ -101,8 +104,10 @@ public final class GeometryHolderRangedAttacks {
         return true;
     }
     boolean advance(LivingEntity target) {
+        if (castTarget != null) target = BossCombat.valid(boss, castTarget, GeometryHolderEntity.LOSE_RANGE) ? castTarget : null;
         int phase=phase();
         if(phase==GeometryHolderEntity.RECOVERY) {
+            castTarget = null;
             boss.setRangedAttack(ticks()<=1 ? GeometryHolderEntity.IDLE : phase,Math.max(0,ticks()-1));
             return true;
         }

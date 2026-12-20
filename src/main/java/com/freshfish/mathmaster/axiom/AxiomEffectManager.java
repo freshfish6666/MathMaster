@@ -2,6 +2,7 @@ package com.freshfish.mathmaster.axiom;
 
 import com.freshfish.mathmaster.item.AxiomCaseItem;
 import com.freshfish.mathmaster.init.ModAttachments;
+import com.freshfish.mathmaster.pollution.DigitalPollutionData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,6 +16,7 @@ public final class AxiomEffectManager {
     }
 
     public static int getEquippedLevel(LivingEntity entity, AxiomDefinition definition) {
+        if (GeometricPrism.isGeometry(definition) && GeometricPrism.isEquipped(entity)) return 0;
         return EquippedAxiomCase.find(entity)
                 .map(caseStack -> getEffectiveLevel(caseStack, definition))
                 .orElse(0);
@@ -75,8 +77,10 @@ public final class AxiomEffectManager {
             if (axiomLevel <= 0) {
                 continue;
             }
-            int pollution = player.getData(ModAttachments.DIGITAL_POLLUTION).getValue();
-            multiplier = Math.max(multiplier, (1.0D + pollution / 100.0D) * axiomLevel);
+            int pollution = Math.min(DigitalPollutionData.MAX_VALUE,
+                    player.getData(ModAttachments.DIGITAL_POLLUTION).getValue());
+            double ratio = (double) pollution / DigitalPollutionData.MAX_VALUE;
+            multiplier = Math.max(multiplier, (1.0D + ratio) * axiomLevel);
         }
         return multiplier;
     }

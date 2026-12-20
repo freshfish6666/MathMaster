@@ -1,0 +1,19 @@
+{
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "textures": {
+    "surface": "mathmaster:block/digital_portal",
+    "particle": "#surface"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 7],
+      "to": [16, 16, 9],
+      "shade": false,
+      "faces": {
+        "north": { "texture": "#surface" },
+        "south": { "texture": "#surface" }
+      }
+    }
+  ]
+}

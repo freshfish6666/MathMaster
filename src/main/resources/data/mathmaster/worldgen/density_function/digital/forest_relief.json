@@ -1,0 +1,59 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:mul",
+    "argument1": {
+      "type": "minecraft:square",
+      "argument": "mathmaster:digital/collatz_forest_weight"
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:clamp",
+        "input": {
+          "type": "minecraft:add",
+          "argument1": 2,
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": -12.5,
+            "argument2": "mathmaster:digital/valley_weight"
+          }
+        },
+        "min": 0,
+        "max": 1
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "minecraft:clamp",
+          "input": {
+            "type": "minecraft:add",
+            "argument1": 2,
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": -11.11111111111111,
+              "argument2": "mathmaster:digital/city_weight"
+            }
+          },
+          "min": 0,
+          "max": 1
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": 0.72,
+          "argument2": {
+            "type": "minecraft:clamp",
+            "input": {
+              "type": "minecraft:noise",
+              "noise": "mathmaster:digital/forest_floor",
+              "xz_scale": 1.0,
+              "y_scale": 0
+            },
+            "min": -1,
+            "max": 1
+          }
+        }
+      }
+    }
+  }
+}

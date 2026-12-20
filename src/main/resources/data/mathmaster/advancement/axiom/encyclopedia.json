@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:axiom/library",
+  "display": {
+    "icon": {
+      "id": "mathmaster:truth_case"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.axiom.encyclopedia.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.axiom.encyclopedia.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

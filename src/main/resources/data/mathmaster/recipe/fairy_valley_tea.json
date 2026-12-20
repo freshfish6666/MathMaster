@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "mathmaster:fairy_valley_fruit" },
+    { "item": "mathmaster:fairy_valley_fruit" },
+    { "item": "mathmaster:fairy_valley_fruit" },
+    { "item": "minecraft:honey_bottle" },
+    { "item": "minecraft:sugar" }
+  ],
+  "result": {
+    "id": "mathmaster:fairy_valley_tea",
+    "count": 1
+  }
+}

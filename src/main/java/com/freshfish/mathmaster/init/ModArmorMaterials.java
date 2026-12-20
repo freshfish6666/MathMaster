@@ -6,11 +6,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
@@ -51,6 +53,18 @@ public final class ModArmorMaterials {
                     4.5F,
                     0.0F
             ));
+
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> PRIME =
+            ARMOR_MATERIALS.register("prime", () -> {
+                var diamond = ArmorMaterials.DIAMOND.value();
+                var defense = new EnumMap<>(diamond.defense());
+                defense.put(ArmorItem.Type.CHESTPLATE, 9);
+                defense.put(ArmorItem.Type.LEGGINGS, 7);
+                return new ArmorMaterial(Map.copyOf(defense), 15, diamond.equipSound(),
+                        () -> Ingredient.of(ModItems.PRIME_INGOT.get()),
+                        List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(MathMaster.MODID, "prime"))),
+                        3.5F, diamond.knockbackResistance());
+            });
 
     private ModArmorMaterials() {
     }

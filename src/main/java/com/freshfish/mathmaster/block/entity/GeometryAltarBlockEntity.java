@@ -1,5 +1,6 @@
 package com.freshfish.mathmaster.block.entity;
 
+import com.freshfish.mathmaster.advancement.MathAdvancements;
 import com.freshfish.mathmaster.block.GeometryAltarBlock;
 import com.freshfish.mathmaster.entity.GeometryHolderEntity;
 import com.freshfish.mathmaster.init.ModBlockEntities;
@@ -12,6 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
@@ -114,6 +116,7 @@ public final class GeometryAltarBlockEntity extends BlockEntity {
 
     private void finish(ServerLevel server) {
         Player owner = summoner == null ? null : server.getPlayerByUUID(summoner);
+        UUID initiator = summoner;
         boolean allowed = canSummon(server);
         // Clear escrow before spawn hooks: even a hook removing the block cannot also refund the core.
         ItemStack spent = takeOffering();
@@ -124,6 +127,8 @@ public final class GeometryAltarBlockEntity extends BlockEntity {
             boss.yBodyRot = boss.yHeadRot = boss.getYRot();
         }
         if (boss != null && server.addFreshEntity(boss)) {
+            if (initiator != null && boss.isAddedToLevel() && !(owner instanceof ServerPlayer sp && sp.isFakePlayer()))
+                MathAdvancements.award(server.getServer(), initiator, "geometry/summon");
             server.sendParticles(ParticleTypes.END_ROD, worldPosition.getX() + .5, worldPosition.getY() + 1.5,
                     worldPosition.getZ() + .5, 36, .6, .7, .6, .06);
         } else {

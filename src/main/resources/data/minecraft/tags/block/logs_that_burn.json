@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "mathmaster:fairy_valley_trunk",
     "mathmaster:collatz_log",
     "#mathmaster:collatz_logs",
     "mathmaster:purple_collatz_log",

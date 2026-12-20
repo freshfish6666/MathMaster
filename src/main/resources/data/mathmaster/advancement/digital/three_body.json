@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:digital/zenith",
+  "display": {
+    "icon": {
+      "id": "mathmaster:corona_shard"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.digital.three_body.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.digital.three_body.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

@@ -1,0 +1,14 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "mathmaster:trials/zenos_dream_parkour_01",
+        "projection": "rigid",
+        "processors": "mathmaster:zenos_dream_parkour"
+      }
+    }
+  ]
+}

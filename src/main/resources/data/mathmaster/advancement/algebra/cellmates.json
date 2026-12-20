@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:algebra/release",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_bars"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.algebra.cellmates.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.algebra.cellmates.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

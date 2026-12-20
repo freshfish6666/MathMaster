@@ -10,7 +10,7 @@ import java.util.List;
 
 public final class EmptySetItem extends Item {
     public EmptySetItem(Properties properties) {
-        super(properties);
+        super(properties.fireResistant());
     }
 
     @Override

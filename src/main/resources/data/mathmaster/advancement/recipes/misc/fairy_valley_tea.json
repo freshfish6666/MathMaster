@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fruit": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "mathmaster:fairy_valley_fruit" }] }
+    },
+    "has_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipe": "mathmaster:fairy_valley_tea" }
+    }
+  },
+  "requirements": [["has_fruit", "has_recipe"]],
+  "rewards": { "recipes": ["mathmaster:fairy_valley_tea"] }
+}

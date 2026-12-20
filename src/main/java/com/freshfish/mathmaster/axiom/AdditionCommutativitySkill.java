@@ -1,5 +1,6 @@
 package com.freshfish.mathmaster.axiom;
 
+import com.freshfish.mathmaster.advancement.MathAdvancements;
 import com.freshfish.mathmaster.MathMaster;
 import com.freshfish.mathmaster.init.ModAttachments;
 import com.freshfish.mathmaster.intellect.EntityIntellectDefinition;
@@ -7,7 +8,6 @@ import com.freshfish.mathmaster.intellect.EntityIntellectManager;
 import com.freshfish.mathmaster.intellect.InsightTargeting;
 import com.freshfish.mathmaster.intelligence.IntelligenceManager;
 import com.freshfish.mathmaster.item.AxiomCaseItem;
-import com.freshfish.mathmaster.pollution.DigitalPollutionManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -90,8 +90,9 @@ public final class AdditionCommutativitySkill {
         exchangeHealth(first, target);
         release(player, first);
         int cooldownSeconds = 30 - 5 * level;
-        skillData.setAdditionCommutativityCooldownTicks(cooldownSeconds * 20);
-        DigitalPollutionManager.add(player, level);
+        skillData.setAdditionCommutativityCooldownTicks(AlgebraRing.cooldown(player, cooldownSeconds * 20));
+        AxiomCasts.complete(player, AxiomDefinition.ADDITION_COMMUTATIVITY, AlgebraRing.pollutionCost(player, level));
+        MathAdvancements.award(player, "axiom/swap");
         message(
                 player,
                 "message.mathmaster.axiom.addition.success.health",

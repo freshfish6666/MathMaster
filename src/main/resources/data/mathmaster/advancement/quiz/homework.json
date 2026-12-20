@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:pollution/patient_zero",
+  "display": {
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.quiz.homework.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.quiz.homework.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

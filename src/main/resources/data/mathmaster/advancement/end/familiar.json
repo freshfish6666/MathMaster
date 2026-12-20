@@ -1,0 +1,27 @@
+{
+  "parent": "mathmaster:end/hall",
+  "display": {
+    "icon": {
+      "id": "minecraft:pink_tulip"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.end.familiar.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.end.familiar.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "captive": {
+      "trigger": "minecraft:impossible"
+    },
+    "identity": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

@@ -1,0 +1,58 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "mathmaster:chests/fractal_city/shops/corner_market",
+  "pools": [
+    {
+      "name": "stock",
+      "rolls": {"type": "minecraft:uniform", "min": 1, "max": 3},
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bread",
+          "weight": 2,
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:cooked_beef",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:cooked_porkchop",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:apple",
+          "weight": 2,
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:carrot",
+          "weight": 2,
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]
+        }
+      ]
+    },
+    {
+      "name": "golden_carrot",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.25}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_carrot",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]
+        }
+      ]
+    },
+    {
+      "name": "disposable_camera",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.4}],
+      "entries": [{"type": "minecraft:item", "name": "mathmaster:disposable_camera"}]
+    }
+  ]
+}

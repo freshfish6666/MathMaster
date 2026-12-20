@@ -1,0 +1,8 @@
+{
+  "type": "mathmaster:wasteland_ruin",
+  "variant": "signal_tower",
+  "biomes": "mathmaster:digital_wasteland",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

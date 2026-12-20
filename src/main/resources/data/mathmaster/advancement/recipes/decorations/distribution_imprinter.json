@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_collatz_planks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "#mathmaster:collatz_planks" }] }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipe": "mathmaster:distribution_imprinter" }
+    }
+  },
+  "requirements": [["has_collatz_planks", "has_the_recipe"]],
+  "rewards": { "recipes": ["mathmaster:distribution_imprinter"] }
+}

@@ -1,4 +1,4 @@
 {
   "replace": false,
-  "values": ["mathmaster:geometry_altar"]
+  "values": ["mathmaster:geometry_altar", "mathmaster:q_altar", "mathmaster:digital_portal", "mathmaster:well_seal", "mathmaster:well_socket"]
 }

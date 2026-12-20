@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "mathmaster:fairy_valley",
+    "elevation": true
+  }
+}

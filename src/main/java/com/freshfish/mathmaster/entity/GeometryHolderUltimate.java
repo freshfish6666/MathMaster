@@ -16,6 +16,7 @@ public final class GeometryHolderUltimate {
     public static final double SIZE = .5, RANGE = 16;
     public static final float DAMAGE = 10;
     private final GeometryHolderEntity boss;
+    private LivingEntity castTarget;
     private int cooldown = 400;
     private boolean secondPhaseCooldown;
 
@@ -41,7 +42,7 @@ public final class GeometryHolderUltimate {
     }
     public int ticks() { return boss.getEntityData().get(GeometryHolderEntity.ULTIMATE_TICKS); }
     public boolean active() { return ticks()>0; }
-    void clear() { boss.getEntityData().set(GeometryHolderEntity.ULTIMATE_MASK, 0); boss.getEntityData().set(GeometryHolderEntity.ULTIMATE_TICKS, 0); }
+    void clear() { castTarget = null; boss.getEntityData().set(GeometryHolderEntity.ULTIMATE_MASK, 0); boss.getEntityData().set(GeometryHolderEntity.ULTIMATE_TICKS, 0); }
     void reset() { clear(); cooldown = 400; secondPhaseCooldown = false; }
     boolean ready() { return !active() && cooldown <= 0; }
     void tickCooldown(boolean fighting) {
@@ -85,6 +86,7 @@ public final class GeometryHolderUltimate {
         }
         cooldown = boss.isSecondPhase() ? 320 : 400;
         if (placed == 0) return false;
+        castTarget = target;
         boss.getEntityData().set(GeometryHolderEntity.ULTIMATE_MASK, (1 << placed) - 1);
         boss.getEntityData().set(GeometryHolderEntity.ULTIMATE_TICKS, LIFETIME);
         GeometryHolderAudio.begin(boss,ACTIVE);
@@ -99,6 +101,7 @@ public final class GeometryHolderUltimate {
     }
     boolean advance(LivingEntity target) {
         if (!active()) return false;
+        if (castTarget != null) target = BossCombat.valid(boss, castTarget, GeometryHolderEntity.LOSE_RANGE) ? castTarget : null;
         boss.setDeltaMovement(Vec3.ZERO);
         if (target == null) { boss.finishUltimate(); return true; }
         int remaining = ticks() - 1;

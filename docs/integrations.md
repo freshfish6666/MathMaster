@@ -83,11 +83,3 @@ MCphone 是可选依赖，不会打包进 MathMaster。两者同时安装时，�
 Touhou Little Maid 是服务端与客户端均可选的依赖，不会打包进 MathMaster。两者同时安装时，女仆工作模式中新增“学习/答题”：处于工作时段的女仆每 5 秒在水平 12 格、垂直 4 格内寻找放有可用 MathMaster 数学书的讲台，靠近并面向讲台自主答题。
 
 女仆拥有独立持久化 IQ，初始为 40～60，升级所需经验始终为玩家的两倍。答题时间由书籍难度与当前 IQ 共同决定并限制在 2～600 秒；正确率限制在 10%～95%。题目行同时显示当前 IQ，下一行使用“思考中……/答对啦/哎呀，答错了”状态，并通过女仆模组的聊天气泡同步。正确答案使用与玩家相同的重叠奖励表、智力经验来源上限和最高档每日 10 次限制；奖励优先进入女仆背包，余下物品掉在脚边。错误答案使用同一惩罚分布，但女仆不会受到雷击惩罚。可在 `mathmaster-server.toml` 中把 `integrations.touhou_little_maid` 改为 `false`。
-
-## MadnessCore
-
-MadnessCore 1.x 是服务端与客户端均可选的依赖，不会打包进 MathMaster。未安装时使用空实现，答题、智识、洞悉与其他联动保持原行为；安装后，仅隔离兼容类 `compat.madnesscore.MadnessCoreIntegration` 引用 MadnessCore 的 `com.freshfish.madnesscore.api` 公共 API。
-
-玩家每次实际开始一道题时消耗“书籍难度 ÷ 2”的精神值。精神值低于 10 时不能开始或继续答题；若单题消耗高于 10，则还必须拥有足够支付完整消耗的精神值。检查与扣除都发生在服务端权威答题入口，来源为 `mathmaster:quiz_system`，原因为 `mathmaster:quiz_start`。
-
-MathMaster 根据当前服务端题库和玩家正确记录，向 MadnessCore 上报一份 `mathmaster:progression` 位阶贡献：完成启蒙数学手册为位阶 9，完成高等数学手册为位阶 8，完成《对数学诚挚的爱》为位阶 7；多项完成时上报其中最强的一项。该贡献在进度变化、登录与题库重载后重新计算，只会修改 MathMaster 自己的来源。联动不复制 MadnessCore 存档或网络状态，也不需要旧档迁移。

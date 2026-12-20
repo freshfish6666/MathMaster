@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,part=left": {
+      "model": "mathmaster:block/digital_portal_frame_left"
+    },
+    "facing=east,part=left": {
+      "model": "mathmaster:block/digital_portal_frame_left",
+      "y": 90
+    },
+    "facing=south,part=left": {
+      "model": "mathmaster:block/digital_portal_frame_left",
+      "y": 180
+    },
+    "facing=west,part=left": {
+      "model": "mathmaster:block/digital_portal_frame_left",
+      "y": 270
+    },
+    "facing=north,part=top": {
+      "model": "mathmaster:block/digital_portal_frame_top"
+    },
+    "facing=east,part=top": {
+      "model": "mathmaster:block/digital_portal_frame_top",
+      "y": 90
+    },
+    "facing=south,part=top": {
+      "model": "mathmaster:block/digital_portal_frame_top",
+      "y": 180
+    },
+    "facing=west,part=top": {
+      "model": "mathmaster:block/digital_portal_frame_top",
+      "y": 270
+    },
+    "facing=north,part=right": {
+      "model": "mathmaster:block/digital_portal_frame_right"
+    },
+    "facing=east,part=right": {
+      "model": "mathmaster:block/digital_portal_frame_right",
+      "y": 90
+    },
+    "facing=south,part=right": {
+      "model": "mathmaster:block/digital_portal_frame_right",
+      "y": 180
+    },
+    "facing=west,part=right": {
+      "model": "mathmaster:block/digital_portal_frame_right",
+      "y": 270
+    },
+    "facing=north,part=bottom": {
+      "model": "mathmaster:block/digital_portal_frame_bottom"
+    },
+    "facing=east,part=bottom": {
+      "model": "mathmaster:block/digital_portal_frame_bottom",
+      "y": 90
+    },
+    "facing=south,part=bottom": {
+      "model": "mathmaster:block/digital_portal_frame_bottom",
+      "y": 180
+    },
+    "facing=west,part=bottom": {
+      "model": "mathmaster:block/digital_portal_frame_bottom",
+      "y": 270
+    },
+    "facing=north,part=top_left": {
+      "model": "mathmaster:block/digital_portal_frame_top_left"
+    },
+    "facing=east,part=top_left": {
+      "model": "mathmaster:block/digital_portal_frame_top_left",
+      "y": 90
+    },
+    "facing=south,part=top_left": {
+      "model": "mathmaster:block/digital_portal_frame_top_left",
+      "y": 180
+    },
+    "facing=west,part=top_left": {
+      "model": "mathmaster:block/digital_portal_frame_top_left",
+      "y": 270
+    },
+    "facing=north,part=top_right": {
+      "model": "mathmaster:block/digital_portal_frame_top_right"
+    },
+    "facing=east,part=top_right": {
+      "model": "mathmaster:block/digital_portal_frame_top_right",
+      "y": 90
+    },
+    "facing=south,part=top_right": {
+      "model": "mathmaster:block/digital_portal_frame_top_right",
+      "y": 180
+    },
+    "facing=west,part=top_right": {
+      "model": "mathmaster:block/digital_portal_frame_top_right",
+      "y": 270
+    },
+    "facing=north,part=bottom_right": {
+      "model": "mathmaster:block/digital_portal_frame_bottom_right"
+    },
+    "facing=east,part=bottom_right": {
+      "model": "mathmaster:block/digital_portal_frame_bottom_right",
+      "y": 90
+    },
+    "facing=south,part=bottom_right": {
+      "model": "mathmaster:block/digital_portal_frame_bottom_right",
+      "y": 180
+    },
+    "facing=west,part=bottom_right": {
+      "model": "mathmaster:block/digital_portal_frame_bottom_right",
+      "y": 270
+    },
+    "facing=north,part=bottom_left": {
+      "model": "mathmaster:block/digital_portal_frame_bottom_left"
+    },
+    "facing=east,part=bottom_left": {
+      "model": "mathmaster:block/digital_portal_frame_bottom_left",
+      "y": 90
+    },
+    "facing=south,part=bottom_left": {
+      "model": "mathmaster:block/digital_portal_frame_bottom_left",
+      "y": 180
+    },
+    "facing=west,part=bottom_left": {
+      "model": "mathmaster:block/digital_portal_frame_bottom_left",
+      "y": 270
+    }
+  }
+}

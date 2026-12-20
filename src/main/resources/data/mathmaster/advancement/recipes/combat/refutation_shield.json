@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_prime_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "mathmaster:prime_ingot"}]}
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {"recipe": "mathmaster:refutation_shield"}
+    }
+  },
+  "requirements": [["has_prime_ingot", "has_the_recipe"]],
+  "rewards": {"recipes": ["mathmaster:refutation_shield"]}
+}

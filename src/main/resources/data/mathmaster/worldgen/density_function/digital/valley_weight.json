@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "mathmaster:fairy_valley",
+    "noise": "mathmaster:digital/relief",
+    "elevation": false
+  }
+}

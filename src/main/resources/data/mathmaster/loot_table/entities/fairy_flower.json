@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:entity",
+  "random_sequence": "mathmaster:entities/fairy_flower",
+  "pools": [
+    {
+      "name": "probability_core",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:probability_core",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 1, "max": 2}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

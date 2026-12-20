@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "mathmaster:fairy_valley_crown",
     "mathmaster:collatz_leaves",
     "mathmaster:fruiting_collatz_leaves",
     "mathmaster:purple_collatz_leaves",

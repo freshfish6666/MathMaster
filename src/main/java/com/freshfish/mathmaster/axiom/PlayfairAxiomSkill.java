@@ -4,7 +4,6 @@ import com.freshfish.mathmaster.init.ModAttachments;
 import com.freshfish.mathmaster.intellect.EntityIntellectManager;
 import com.freshfish.mathmaster.intellect.InsightTargeting;
 import com.freshfish.mathmaster.item.AxiomCaseItem;
-import com.freshfish.mathmaster.pollution.DigitalPollutionManager;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
@@ -83,8 +82,8 @@ public final class PlayfairAxiomSkill {
         int durationTicks = (5 + 5 * actualLevel) * 20;
         addEffect(player.getUUID(), new ActiveEffect(
                 player.level().dimension(), target.getUUID(), player.position(), range, durationTicks));
-        data.setPlayfairCooldownTicks((60 - 10 * actualLevel) * 20);
-        DigitalPollutionManager.add(player, 2 * actualLevel);
+        data.setPlayfairCooldownTicks(AlgebraRing.cooldown(player, (60 - 10 * actualLevel) * 20));
+        AxiomCasts.complete(player, AxiomDefinition.PARALLEL_POSTULATE, AlgebraRing.pollutionCost(player, 2 * actualLevel));
         if (!player.isAlive()) {
             removeEffect(player.getUUID());
             return;

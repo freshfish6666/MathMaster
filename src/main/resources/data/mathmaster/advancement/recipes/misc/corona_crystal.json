@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_corona_shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [{ "items": "mathmaster:corona_shard" }]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": ["mathmaster:corona_crystal"]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:add",
+  "argument1": "mathmaster:digital/height",
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": -1,
+    "argument2": "mathmaster:digital/cavern_roof"
+  }
+}

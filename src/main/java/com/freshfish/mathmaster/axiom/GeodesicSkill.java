@@ -2,7 +2,6 @@ package com.freshfish.mathmaster.axiom;
 
 import com.freshfish.mathmaster.init.ModAttachments;
 import com.freshfish.mathmaster.network.GeodesicStatePayload;
-import com.freshfish.mathmaster.pollution.DigitalPollutionManager;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -59,8 +58,8 @@ public final class GeodesicSkill {
             message(player, "message.mathmaster.axiom.geodesic.blocked");
             return;
         }
-        setCooldown(player, shortCooldownTicks(level));
-        DigitalPollutionManager.add(player, level);
+        setCooldown(player, AlgebraRing.reduceCooldown(AlgebraRing.equipped(player), shortCooldownTicks(level)));
+        AxiomCasts.complete(player, AxiomDefinition.GEODESIC, AlgebraRing.pollutionCost(player, level));
         if (!player.isAlive()) return;
         Vec3 destination = landing.get();
         player.resetFallDistance();
@@ -69,6 +68,8 @@ public final class GeodesicSkill {
         PacketDistributor.sendToPlayer(player, new GeodesicStatePayload(0, player.isNoGravity()));
         message(player, "message.mathmaster.axiom.geodesic.dash");
     }
+
+    public static boolean isActive(ServerPlayer player) { return SESSIONS.containsKey(player.getUUID()); }
 
     public static boolean isFlying(ServerPlayer player) {
         Session session = SESSIONS.get(player.getUUID());
@@ -94,13 +95,14 @@ public final class GeodesicSkill {
             player.setDeltaMovement(Vec3.ZERO);
             player.resetFallDistance();
             session.flightTicks = 1;
-            DigitalPollutionManager.add(player, 1);
+            session.algebraEmpowered = AlgebraRing.equipped(player);
+            AxiomCasts.complete(player, AxiomDefinition.GEODESIC, session.algebraEmpowered ? 2 : 1);
             if (!player.isAlive() || SESSIONS.get(player.getUUID()) != session) return;
             PacketDistributor.sendToPlayer(player, new GeodesicStatePayload(session.level, session.originalNoGravity));
             message(player, "message.mathmaster.axiom.geodesic.flying");
         } else {
             // Charge each begun second: a brief hold still costs one pollution point.
-            if (session.flightTicks % 20 == 0) DigitalPollutionManager.add(player, 1);
+            if (session.flightTicks % 20 == 0) AxiomCasts.charge(player, 1);
             if (!player.isAlive() || SESSIONS.get(player.getUUID()) != session) return;
             session.flightTicks++;
             player.setNoGravity(true);
@@ -151,7 +153,8 @@ public final class GeodesicSkill {
             player.setNoGravity(session.originalNoGravity);
             player.resetFallDistance();
             player.setDeltaMovement(Vec3.ZERO);
-            setCooldown(player, shortCooldownTicks(session.level) + 100 + 2 * session.flightTicks);
+            setCooldown(player, AlgebraRing.reduceCooldown(session.algebraEmpowered,
+                    shortCooldownTicks(session.level) + 100 + 2 * session.flightTicks));
             PacketDistributor.sendToPlayer(player, new GeodesicStatePayload(0, session.originalNoGravity));
         }
     }
@@ -206,6 +209,7 @@ public final class GeodesicSkill {
         private long lastMoveTick;
         private double movementCredit;
         private boolean flying;
+        private boolean algebraEmpowered;
         private boolean originalNoGravity;
 
         private Session(ServerPlayer player, int level) {

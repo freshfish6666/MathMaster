@@ -2,6 +2,7 @@ package com.freshfish.mathmaster.client;
 
 import com.freshfish.mathmaster.MathMaster;
 import com.freshfish.mathmaster.init.ModSounds;
+import com.freshfish.mathmaster.pollution.DigitalPollutionData;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -10,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
@@ -55,6 +57,7 @@ public final class DigitalPollutionCorruptionOverlay {
     };
 
     private static int pollution;
+    private static boolean critical;
     private static long clientTicks;
     private static long nextWhisperTick;
     private static long nextSentenceTick;
@@ -67,14 +70,26 @@ public final class DigitalPollutionCorruptionOverlay {
 
     public static void accept(int value) {
         int previous = pollution;
-        pollution = Math.max(0, Math.min(99, value));
+        int capacity = DigitalPollutionMeterHud.capacity();
+        pollution = Math.clamp(value, 0, capacity);
         if (previous <= 80 && pollution > 80) {
             nextWhisperTick = clientTicks + 40L;
         }
-        if (previous <= 95 && pollution > 95) {
+        boolean wasCritical = critical;
+        critical = DigitalPollutionMeterHud.isCritical(pollution, capacity);
+        if (!wasCritical && critical) {
             nextWhisperTick = Math.min(nextWhisperTick, clientTicks + 20L);
             nextSentenceTick = clientTicks + 40L;
+        } else if (wasCritical && !critical) {
+            nextWhisperTick = clientTicks + 40L;
         }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        pollution = 0;
+        critical = false;
+        resetTransientState();
     }
 
     @SubscribeEvent
@@ -89,7 +104,6 @@ public final class DigitalPollutionCorruptionOverlay {
         if (pollution <= 80) {
             nextWhisperTick = clientTicks + 40L;
         } else if (clientTicks >= nextWhisperTick) {
-            boolean critical = pollution > 95;
             float volume = critical ? 0.52F : 0.18F;
             float pitch = 0.88F + minecraft.player.getRandom().nextFloat() * 0.2F;
             minecraft.getSoundManager().play(
@@ -98,7 +112,7 @@ public final class DigitalPollutionCorruptionOverlay {
             nextWhisperTick = clientTicks + randomBetween(minecraft, critical ? 95 : 260, critical ? 150 : 420);
         }
 
-        if (pollution <= 95) {
+        if (!critical) {
             sentence = "";
             sentenceEndsAt = 0L;
             nextSentenceTick = clientTicks + 40L;
@@ -112,11 +126,11 @@ public final class DigitalPollutionCorruptionOverlay {
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (pollution <= 50 || minecraft.player == null || !minecraft.player.isAlive()) {
+        int tier = visualTier(pollution, DigitalPollutionMeterHud.capacity());
+        if (tier == 0 || minecraft.player == null || !minecraft.player.isAlive()) {
             return;
         }
 
-        int tier = pollution > 95 ? 3 : pollution > 80 ? 2 : 1;
         GuiGraphics graphics = event.getGuiGraphics();
         if (tier == 1 && clientTicks % 130L >= 42L) {
             return;
@@ -126,6 +140,14 @@ public final class DigitalPollutionCorruptionOverlay {
         if (tier == 3 && clientTicks < sentenceEndsAt && !sentence.isEmpty()) {
             drawSentence(graphics, minecraft);
         }
+    }
+
+    static int visualTier(int value, int capacity) {
+        boolean extended = capacity == DigitalPollutionData.EMPOWERED_MAX_VALUE;
+        if (DigitalPollutionMeterHud.isCritical(value, capacity)) return 3;
+        if (value >= DigitalPollutionData.highThreshold(capacity)) return 2;
+        if (value >= (extended ? 100 : 51)) return 1;
+        return 0;
     }
 
     /** Retained for a future screen or effect; digital pollution does not call it. */
@@ -244,10 +266,9 @@ public final class DigitalPollutionCorruptionOverlay {
     }
 
     private static void resetTransientState() {
-        pollution = 0;
         clientTicks = 0L;
-        nextWhisperTick = 0L;
-        nextSentenceTick = 0L;
+        nextWhisperTick = 40L;
+        nextSentenceTick = 40L;
         sentenceEndsAt = 0L;
         sentence = "";
         glyphLayout = null;

@@ -1,6 +1,7 @@
 package com.freshfish.mathmaster.item;
 
 import com.freshfish.mathmaster.axiom.AxiomDefinition;
+import com.freshfish.mathmaster.axiom.AxiomCaseContents;
 import com.freshfish.mathmaster.menu.AxiomCaseMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.ResourceLocationException;
@@ -24,15 +25,27 @@ import java.util.Optional;
 
 public final class AxiomCaseItem extends Item {
     private static final String SELECTED_AXIOM_TAG = "mathmaster_selected_axiom";
-    private final int capacity;
+    private final int menuCapacity;
 
     public AxiomCaseItem(int capacity, Properties properties) {
         super(properties.stacksTo(1).component(DataComponents.CONTAINER, ItemContainerContents.EMPTY));
-        this.capacity = capacity;
+        sectionCapacityForMenu(capacity);
+        this.menuCapacity = capacity;
     }
 
     public int capacity() {
-        return this.capacity;
+        return sectionCapacity() * 2;
+    }
+
+    public int sectionCapacity() { return sectionCapacityForMenu(this.menuCapacity); }
+
+    public static int sectionCapacityForMenu(int capacity) {
+        return switch (capacity) {
+            case 3 -> 3;
+            case 6 -> 4;
+            case 9 -> 5;
+            default -> throw new IllegalArgumentException("Unsupported axiom case tier: " + capacity);
+        };
     }
 
     @Override
@@ -45,11 +58,12 @@ public final class AxiomCaseItem extends Item {
             serverPlayer.openMenu(
                     new SimpleMenuProvider(
                             (containerId, inventory, ignored) ->
-                                    new AxiomCaseMenu(containerId, inventory, this.capacity, sourceSlot),
+                                    new AxiomCaseMenu(containerId, inventory, this.menuCapacity, sourceSlot),
                             stack.getHoverName()
                     ),
                     buffer -> {
-                        buffer.writeVarInt(this.capacity);
+                        // Keep the existing two-VarInt format and 3/6/9 tier tokens.
+                        buffer.writeVarInt(this.menuCapacity);
                         buffer.writeVarInt(sourceSlot);
                     }
             );
@@ -64,11 +78,18 @@ public final class AxiomCaseItem extends Item {
             List<Component> tooltipComponents,
             TooltipFlag tooltipFlag
     ) {
-        ItemContainerContents contents = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-        long stored = contents.nonEmptyStream().count();
-        tooltipComponents.add(Component.translatable("tooltip.mathmaster.axiom_case.capacity", stored, this.capacity)
+        var contents = AxiomCaseContents.read(stack);
+        long active = contents.equipped().subList(0, sectionCapacity()).stream().filter(note -> !note.isEmpty()).count();
+        long passive = contents.equipped().subList(sectionCapacity(), capacity()).stream().filter(note -> !note.isEmpty()).count();
+        tooltipComponents.add(Component.translatable("tooltip.mathmaster.axiom_case.active_capacity", active, sectionCapacity())
+                .withStyle(ChatFormatting.GOLD));
+        tooltipComponents.add(Component.translatable("tooltip.mathmaster.axiom_case.passive_capacity", passive, sectionCapacity())
                 .withStyle(ChatFormatting.GRAY));
-        for (ItemStack note : contents.nonEmptyItems()) {
+        if (!contents.overflow().isEmpty()) {
+            tooltipComponents.add(Component.translatable("tooltip.mathmaster.axiom_case.pending_returns")
+                    .withStyle(ChatFormatting.YELLOW));
+        }
+        for (ItemStack note : contents.equipped()) {
             StudyNoteItem.getAxiomNote(note).ifPresent(parsed -> tooltipComponents.add(
                     Component.translatable(
                             "tooltip.mathmaster.axiom_case.entry",
@@ -87,8 +108,7 @@ public final class AxiomCaseItem extends Item {
 
     public static List<AxiomDefinition> getAxioms(ItemStack stack) {
         List<AxiomDefinition> axioms = new ArrayList<>();
-        ItemContainerContents contents = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-        for (ItemStack note : contents.nonEmptyItems()) {
+        for (ItemStack note : AxiomCaseContents.read(stack).equipped()) {
             StudyNoteItem.getAxiom(note).ifPresent(axioms::add);
         }
         return List.copyOf(axioms);
@@ -96,8 +116,7 @@ public final class AxiomCaseItem extends Item {
 
     public static List<EquippedAxiom> getEquippedAxioms(ItemStack stack) {
         List<EquippedAxiom> axioms = new ArrayList<>();
-        ItemContainerContents contents = stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
-        for (ItemStack note : contents.nonEmptyItems()) {
+        for (ItemStack note : AxiomCaseContents.read(stack).equipped()) {
             StudyNoteItem.getAxiomNote(note).ifPresent(parsed ->
                     axioms.add(new EquippedAxiom(parsed.definition(), parsed.level())));
         }

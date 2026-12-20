@@ -1,0 +1,23 @@
+{
+  "structures": [
+    {
+      "structure": "mathmaster:wasteland_survey_house",
+      "weight": 1
+    },
+    {
+      "structure": "mathmaster:wasteland_dry_cistern",
+      "weight": 1
+    },
+    {
+      "structure": "mathmaster:wasteland_signal_tower",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 22,
+    "salt": 40972567,
+    "frequency": 0.75
+  }
+}

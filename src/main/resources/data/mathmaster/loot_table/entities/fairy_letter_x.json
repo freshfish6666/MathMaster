@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:entity",
+  "random_sequence": "mathmaster:entities/fairy_letter_x",
+  "pools": [
+    {
+      "name": "palindrome_gummy",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.35}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:palindrome_gummy"
+        }
+      ]
+    },
+    {
+      "name": "lingxu_nugget",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.15}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:lingxu_nugget"
+        }
+      ]
+    },
+    {
+      "name": "probability_core",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.07}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:probability_core"
+        }
+      ]
+    }
+  ]
+}

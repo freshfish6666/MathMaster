@@ -1,0 +1,131 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "mathmaster:chests/fractal_city/shops/laundry",
+  "pools": [
+    {
+      "name": "stock",
+      "rolls": {"type": "minecraft:uniform", "min": 1, "max": 3},
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:string",
+          "weight": 4,
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 4}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:white_wool",
+          "weight": 4,
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 3}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:red_dye",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:cyan_dye",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:yellow_dye",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:magenta_dye",
+          "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 1, "max": 2}}]
+        }
+      ]
+    },
+    {
+      "name": "dyed_armor",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.25}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_helmet",
+          "functions": [{"function": "minecraft:set_components", "components": {"minecraft:dyed_color": 3581089}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_helmet",
+          "functions": [{"function": "minecraft:set_components", "components": {"minecraft:dyed_color": 15044154}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_helmet",
+          "functions": [{"function": "minecraft:set_components", "components": {"minecraft:dyed_color": 13064841}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_helmet",
+          "functions": [{"function": "minecraft:set_components", "components": {"minecraft:dyed_color": 6319531}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_chestplate",
+          "functions": [{"function": "minecraft:set_components", "components": {"minecraft:dyed_color": 3581089}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_chestplate",
+          "functions": [{"function": "minecraft:set_components", "components": {"minecraft:dyed_color": 15044154}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_chestplate",
+          "functions": [{"function": "minecraft:set_components", "components": {"minecraft:dyed_color": 13064841}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_chestplate",
+          "functions": [{"function": "minecraft:set_components", "components": {"minecraft:dyed_color": 6319531}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_leggings",
+          "functions": [{"function": "minecraft:set_components", "components": {"minecraft:dyed_color": 3581089}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_leggings",
+          "functions": [{"function": "minecraft:set_components", "components": {"minecraft:dyed_color": 15044154}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_leggings",
+          "functions": [{"function": "minecraft:set_components", "components": {"minecraft:dyed_color": 13064841}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_leggings",
+          "functions": [{"function": "minecraft:set_components", "components": {"minecraft:dyed_color": 6319531}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_boots",
+          "functions": [{"function": "minecraft:set_components", "components": {"minecraft:dyed_color": 3581089}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_boots",
+          "functions": [{"function": "minecraft:set_components", "components": {"minecraft:dyed_color": 15044154}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_boots",
+          "functions": [{"function": "minecraft:set_components", "components": {"minecraft:dyed_color": 13064841}}]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:leather_boots",
+          "functions": [{"function": "minecraft:set_components", "components": {"minecraft:dyed_color": 6319531}}]
+        }
+      ]
+    }
+  ]
+}

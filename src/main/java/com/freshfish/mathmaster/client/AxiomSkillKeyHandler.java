@@ -4,8 +4,6 @@ import com.freshfish.mathmaster.network.UseAxiomSkillPayload;
 import com.freshfish.mathmaster.network.GeodesicControlPayload;
 import com.freshfish.mathmaster.network.ReturnControlPayload;
 import com.freshfish.mathmaster.axiom.AxiomDefinition;
-import com.freshfish.mathmaster.axiom.EquippedAxiomCase;
-import com.freshfish.mathmaster.item.AxiomCaseItem;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -25,6 +23,7 @@ public final class AxiomSkillKeyHandler {
     private static boolean skillPressed;
     private static boolean geodesicPressed;
     private static boolean returnPressed;
+    private static boolean prismPressed;
     private static int heldTicks;
 
     private AxiomSkillKeyHandler() {
@@ -39,30 +38,33 @@ public final class AxiomSkillKeyHandler {
         Minecraft minecraft = Minecraft.getInstance();
         InvolutionClientController.tick(minecraft);
         GeodesicClientController.tick(minecraft);
-        if (minecraft.player == null || minecraft.screen != null || !minecraft.isWindowActive()) {
+        if (minecraft.player == null || minecraft.screen != null || !minecraft.isWindowActive()
+                || FourSoulView.controlled() || CourtCinematic.active() || CityHuskCinematic.active() || MirrorInfluence.locked()) {
             if (skillPressed && minecraft.getConnection() != null) {
                 PacketDistributor.sendToServer(new GeodesicControlPayload(false));
                 PacketDistributor.sendToServer(new ReturnControlPayload(ReturnControlPayload.CANCEL, -1));
             }
+            if ((skillPressed || PrismBeamRenderer.isCasting()) && minecraft.getConnection() != null)
+                PacketDistributor.sendToServer(new com.freshfish.mathmaster.network.PrismControlPayload(false));
             skillPressed = false;
             geodesicPressed = false;
             returnPressed = false;
+            prismPressed = false;
             heldTicks = 0;
             while (USE_SKILL.consumeClick()) { /* Discard clicks made inside a screen. */ }
+            if (CourtCinematic.active() || CityHuskCinematic.active() || MirrorInfluence.locked()) {
+                while (OPEN_WHEEL.consumeClick()) { /* Don't queue the wheel on return. */ }
+            }
             return;
         }
         while (USE_SKILL.consumeClick()) {
             if (!skillPressed) {
                 PacketDistributor.sendToServer(new UseAxiomSkillPayload(true));
                 skillPressed = true;
-                var pressedAxiom = EquippedAxiomCase.find(minecraft.player)
-                        .map(caseStack -> {
-                            var active = AxiomCaseItem.getAxioms(caseStack).stream()
-                                    .filter(AxiomDefinition::isActive).toList();
-                            return AxiomCaseItem.getSelectedAxiom(caseStack).filter(active::contains)
-                                    .orElse(active.isEmpty() ? null : active.getFirst());
-                        })
-                        .orElse(null);
+                String selected = com.freshfish.mathmaster.axiom.GeometricPrism.selectedSkill(minecraft.player);
+                prismPressed = com.freshfish.mathmaster.axiom.GeometricPrism.SKILL_ID.equals(selected);
+                var pressedAxiom = selected.isEmpty() || prismPressed ? null
+                        : AxiomDefinition.byId(net.minecraft.resources.ResourceLocation.parse(selected)).orElse(null);
                 geodesicPressed = pressedAxiom == AxiomDefinition.GEODESIC;
                 returnPressed = pressedAxiom == AxiomDefinition.RETURN;
                 heldTicks = 0;
@@ -74,9 +76,11 @@ public final class AxiomSkillKeyHandler {
             skillPressed = false;
             geodesicPressed = false;
             returnPressed = false;
-        } else if (skillPressed && (geodesicPressed || returnPressed) && ++heldTicks % 5 == 0) {
+            prismPressed = false;
+        } else if (skillPressed && (geodesicPressed || returnPressed || prismPressed) && ++heldTicks % 5 == 0) {
             if (geodesicPressed) PacketDistributor.sendToServer(new GeodesicControlPayload(true));
             if (returnPressed) PacketDistributor.sendToServer(new ReturnControlPayload(ReturnControlPayload.HEARTBEAT, -1));
+            if (prismPressed) PacketDistributor.sendToServer(new com.freshfish.mathmaster.network.PrismControlPayload(true));
         }
         if (OPEN_WHEEL.consumeClick()) {
             minecraft.setScreen(new AxiomWheelScreen());

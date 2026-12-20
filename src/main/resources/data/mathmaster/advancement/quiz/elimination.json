@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:quiz/lucky",
+  "display": {
+    "icon": {
+      "id": "minecraft:barrier"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.quiz.elimination.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.quiz.elimination.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

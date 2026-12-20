@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:digital/zero",
+  "display": {
+    "icon": {
+      "id": "mathmaster:disposable_camera"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.digital.flash.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.digital.flash.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

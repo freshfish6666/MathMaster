@@ -1,5 +1,6 @@
 package com.freshfish.mathmaster.intelligence;
 
+import com.freshfish.mathmaster.advancement.MathAdvancements;
 import com.freshfish.mathmaster.event.RecipeUnlockHandler;
 import com.freshfish.mathmaster.event.LingxuMirrorStatusHandler;
 import com.freshfish.mathmaster.init.ModAttachments;
@@ -45,6 +46,15 @@ public final class IntelligenceManager {
     }
 
     public static void addExperience(Player player, int amount) {
+        if (amount > 0) {
+            addExperienceCappedAtIq(player, amount, IntelligenceData.MAX_IQ);
+        } else {
+            adjustExperience(player, amount);
+        }
+    }
+
+    /** Direct administration and penalties do not count as earned IQ levels. */
+    public static void adjustExperience(Player player, int amount) {
         int oldIq = get(player).getIq();
         get(player).addExperience(amount);
         int newIq = get(player).getIq();
@@ -64,6 +74,11 @@ public final class IntelligenceManager {
         sync(player);
         notifyIfLeveledUp(player, oldIq, newIq);
         LingxuMirrorStatusHandler.refreshIfHeld(player);
+        if (newIq > oldIq && player instanceof ServerPlayer serverPlayer) {
+            MathAdvancements.award(serverPlayer, "quiz/level_up");
+            if (newIq >= 60) MathAdvancements.award(serverPlayer, "quiz/sapiens");
+            if (newIq >= 100) MathAdvancements.award(serverPlayer, "quiz/genius");
+        }
         return addedExperience;
     }
 

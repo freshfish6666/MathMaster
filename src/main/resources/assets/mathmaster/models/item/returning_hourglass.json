@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mathmaster:item/returning_hourglass"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "mathmaster:recorded": 1
+      },
+      "model": "mathmaster:item/returning_hourglass_recorded"
+    }
+  ]
+}

@@ -106,10 +106,10 @@ public final class MathMasterConfig {
 
         builder.pop();
         builder.comment("Environmental pollution levels. Unlisted dimensions have level 0.",
-                "维度污染等级；未定义维度为0，目前仅被污染方块使用。技能费用等直接污染值不受影响。")
+                "维度污染等级；芝诺之梦缺项默认5，其他未定义维度为0；空列表全部为0。污染方块和水使用，直接技能费用不受影响。")
                 .push("digital_pollution");
         DIMENSION_POLLUTION_LEVELS = builder.defineListAllowEmpty("dimension_levels",
-                List.of("minecraft:overworld=1", "minecraft:the_nether=2", "minecraft:the_end=3"),
+                List.of("minecraft:overworld=1", "minecraft:the_nether=2", "minecraft:the_end=3", "mathmaster:zenos_dream=5"),
                 () -> "minecraft:overworld=1", DimensionPollutionLevels::isValidEntry);
         builder.pop();
         builder.push("n_altar");

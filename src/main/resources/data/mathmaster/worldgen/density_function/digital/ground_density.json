@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:range_choice",
+  "input": "mathmaster:digital/city_weight",
+  "min_inclusive": 0,
+  "max_exclusive": 0.0001,
+  "when_in_range": "mathmaster:digital/forest_ground",
+  "when_out_of_range": {
+    "type": "minecraft:add",
+    "argument1": "mathmaster:digital/forest_ground",
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": "mathmaster:digital/city_weight",
+      "argument2": {
+        "type": "minecraft:add",
+        "argument1": {
+          "type": "minecraft:mul",
+          "argument1": 0.12,
+          "argument2": {
+            "type": "minecraft:add",
+            "argument1": 100.55,
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": -1,
+              "argument2": "mathmaster:digital/height"
+            }
+          }
+        },
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": -1,
+          "argument2": "mathmaster:digital/forest_ground"
+        }
+      }
+    }
+  }
+}

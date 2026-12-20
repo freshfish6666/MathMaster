@@ -45,10 +45,14 @@ public record UseAxiomSkillPayload(boolean pressed) implements CustomPacketPaylo
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
                 if (payload.pressed) {
-                    useSelectedSkill(player);
+                    if (!com.freshfish.mathmaster.entity.FourSoulLock.controlled(player)
+                            && !com.freshfish.mathmaster.dimension.MirrorCurse.locked(player)
+                            && !com.freshfish.mathmaster.dimension.CourtAudience.watching(player)
+                            && !com.freshfish.mathmaster.entity.CityHuskFinale.watching(player)) useSelectedSkill(player);
                 } else {
                     GeodesicSkill.release(player);
                     ReturnSkill.release(player);
+                    com.freshfish.mathmaster.axiom.PrismBeamSkill.release(player);
                 }
             }
         });
@@ -56,6 +60,12 @@ public record UseAxiomSkillPayload(boolean pressed) implements CustomPacketPaylo
 
     private static void useSelectedSkill(ServerPlayer player) {
         boolean bypassCooldown = AxiomCooldownHandler.beforeSkillUse(player);
+        if (com.freshfish.mathmaster.axiom.GeometricPrism.SKILL_ID.equals(
+                com.freshfish.mathmaster.axiom.GeometricPrism.selectedSkill(player))) {
+            com.freshfish.mathmaster.axiom.PrismBeamSkill.press(player);
+            AxiomCooldownHandler.afterSkillUse(player, bypassCooldown);
+            return;
+        }
         ItemStack caseStack = EquippedAxiomCase.find(player).orElse(ItemStack.EMPTY);
         if (caseStack.isEmpty()) {
             message(player, "message.mathmaster.axiom.no_case");
@@ -64,6 +74,8 @@ public record UseAxiomSkillPayload(boolean pressed) implements CustomPacketPaylo
         var equippedAxioms = AxiomCaseItem.getEquippedAxioms(caseStack);
         var activeAxioms = equippedAxioms.stream()
                 .filter(equipped -> equipped.definition().isActive())
+                .filter(equipped -> !(com.freshfish.mathmaster.axiom.GeometricPrism.isEquipped(player)
+                        && com.freshfish.mathmaster.axiom.GeometricPrism.isGeometry(equipped.definition())))
                 .toList();
         if (activeAxioms.isEmpty()) {
             message(player, "message.mathmaster.axiom.no_active");

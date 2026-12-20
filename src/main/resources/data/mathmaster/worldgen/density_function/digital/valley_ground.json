@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:add",
+  "argument1": "mathmaster:digital/wasteland_density",
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": "mathmaster:digital/valley_weight",
+    "argument2": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:mul",
+        "argument1": 0.12,
+        "argument2": {
+          "type": "minecraft:add",
+          "argument1": "mathmaster:digital/valley_elevation",
+          "argument2": {
+            "type": "minecraft:mul",
+            "argument1": -1,
+            "argument2": "mathmaster:digital/height"
+          }
+        }
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": -1,
+        "argument2": "mathmaster:digital/wasteland_density"
+      }
+    }
+  }
+}

@@ -1,5 +1,15 @@
 package com.freshfish.mathmaster.entity;
 
+import com.freshfish.mathmaster.advancement.MathAdvancements;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.nbt.IntArrayTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -69,6 +79,9 @@ public final class GeometryHolderEntity extends PathfinderMob {
     private final GeometryHolderSkillPool nearSkills = new GeometryHolderSkillPool(HALO, PRISON);
     private final GeometryHolderRangedAttacks ranged = new GeometryHolderRangedAttacks(this);
     private final GeometryHolderUltimate ultimate = new GeometryHolderUltimate(this);
+    private final BossCombat combat = new BossCombat();
+    private final Set<UUID> contributors = new HashSet<>();
+    private LivingEntity nearTarget;
     private final net.minecraft.server.level.ServerBossEvent bossBar = new net.minecraft.server.level.ServerBossEvent(
             getDisplayName(), net.minecraft.world.BossEvent.BossBarColor.BLUE, net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS) {
         @Override public java.util.UUID getId() { return GeometryHolderEntity.this.getUUID(); }
@@ -189,6 +202,10 @@ public final class GeometryHolderEntity extends PathfinderMob {
     @Override public void tick() {
         if (level().isClientSide()) ranged.clientTick();
         super.tick();
+        if (!level().isClientSide()) {
+            combat.tick(this, LOSE_RANGE);
+            if (!contributors.isEmpty() && getHealth() >= getMaxHealth()) contributors.clear();
+        }
         advancePhaseVisuals();
         if (!level().isClientSide()) updateBossBar();
         if (!level().isClientSide() && isAlive()) {
@@ -223,6 +240,7 @@ public final class GeometryHolderEntity extends PathfinderMob {
         bossBar.removePlayer(player);
     }
     @Override public void remove(net.minecraft.world.entity.Entity.RemovalReason reason) {
+        if (!level().isClientSide() && ultimate != null) { setAttack(IDLE, 0); nearTarget = null; ranged.reset(); setTarget(null); }
         if (bossBar != null) bossBar.removeAllPlayers();
         if (barTrackers != null) barTrackers.clear();
         super.remove(reason);
@@ -240,7 +258,8 @@ public final class GeometryHolderEntity extends PathfinderMob {
         if (home == null) home = position();
         var target = getTarget();
         if (!(target instanceof Player player) || !eligible(player)
-                || distanceToSqr(player) > LOSE_RANGE * LOSE_RANGE) {
+                || (!com.freshfish.mathmaster.dimension.ZenosDreamEncounter.member(this)
+                    && distanceToSqr(player) > LOSE_RANGE * LOSE_RANGE)) {
             setTarget(null);
             target = null;
         }
@@ -259,6 +278,8 @@ public final class GeometryHolderEntity extends PathfinderMob {
             setYRot(Mth.approachDegrees(getYRot(), yaw, 18));
             destination = target.position();
             destinationTicks = 0;
+        } else if (combat.engaged()) {
+            destination = null; destinationTicks = 0; setDeltaMovement(Vec3.ZERO);
         } else if (destinationTicks <= 0 || destination == null || position().distanceToSqr(destination) < 1) {
             pickDestination(home, 16, true);
         }
@@ -299,25 +320,31 @@ public final class GeometryHolderEntity extends PathfinderMob {
 
     private boolean advanceAttack(LivingEntity target) {
         ultimate.advance(target);
-        if(target!=null && ultimate.ready()) ultimate.start(target);
+        if(target!=null && ultimate.ready()) {
+            Player selected = BossCombat.randomTarget(this, LOSE_RANGE, p -> true);
+            if (selected != null) ultimate.start(selected);
+        }
         boolean nearReady=attackCooldown==0, farReady=rangedCooldown==0;
         boolean nearBusy=advanceNear(target);
         boolean farBusy=ranged.advance(target);
         if(!nearBusy && nearPhase()==IDLE && attackCooldown>0) attackCooldown--;
         if(!farBusy && ranged.phase()==IDLE && rangedCooldown>0) rangedCooldown--;
         boolean stunned=nearPhase()==RECOVERY && prisonRecovering;
-        boolean mayStart=target!=null && !stunned && readyAtCombatHeight(target)
-                && hasLineOfSight(target) && tickCount-lastCastStart>=16;
-        if(mayStart && nearPhase()==IDLE && nearReady && getBoundingBox().distanceToSqr(target.position())<=16) {
+        boolean mayStart=target!=null && !stunned && tickCount-lastCastStart>=16;
+        Player selectedTarget = mayStart && nearPhase()==IDLE && nearReady ? BossCombat.randomTarget(this, LOSE_RANGE,
+                p -> hasLineOfSight(p) && readyAtCombatHeight(p) && getBoundingBox().distanceToSqr(p.position())<=16) : null;
+        if(selectedTarget != null) {
             int selected=nearSkills.pick(random);
+            nearTarget = selectedTarget;
             if(!ranged.active()) {
-                double dx=target.getX()-getX(),dz=target.getZ()-getZ();
+                double dx=selectedTarget.getX()-getX(),dz=selectedTarget.getZ()-getZ();
                 setYRot((float)(Mth.atan2(dz,dx)*Mth.RAD_TO_DEG)-90);
             }
             setNearAttack(selected,selected==PRISON ? PRISON_CHARGE_TICKS : 16);
             lastCastStart=tickCount;nearBusy=true;
         } else if(mayStart && ranged.phase()==IDLE && farReady) {
-            ranged.start(target);lastCastStart=tickCount;farBusy=true;
+            Player selected = BossCombat.randomTarget(this, LOSE_RANGE, p -> hasLineOfSight(p) && readyAtCombatHeight(p));
+            if (selected != null) { ranged.start(selected);lastCastStart=tickCount;farBusy=true; }
         }
         boolean casting=(nearPhase()!=IDLE && nearPhase()!=RECOVERY) || stunned || ranged.active() || ultimate.active();
         if(casting) {destination=null;destinationTicks=0;setDeltaMovement(Vec3.ZERO);}
@@ -334,6 +361,7 @@ public final class GeometryHolderEntity extends PathfinderMob {
     }
 
     private boolean advanceNear(LivingEntity target) {
+        if (nearTarget != null) target = BossCombat.valid(this, nearTarget, LOSE_RANGE) ? nearTarget : null;
         int phase=nearPhase();
         if(phase==IDLE) return false;
         if(phase!=RECOVERY || prisonRecovering) setDeltaMovement(Vec3.ZERO);
@@ -380,6 +408,7 @@ public final class GeometryHolderEntity extends PathfinderMob {
         }
     }
     private void setNearAttack(int phase,int ticks) {
+        if (phase == IDLE || phase == RECOVERY) nearTarget = null;
         if(nearPhase()!=phase) {
             if(phase==PRISON || phase==PRISON_ACTIVE && nearPhase()!=PRISON) {
                 var offset=castingCenter().subtract(position());
@@ -450,8 +479,32 @@ public final class GeometryHolderEntity extends PathfinderMob {
     }
 
     boolean eligible(Player player) {
-        return player.level() == level() && player.isAlive() && !player.isSpectator() && !player.isCreative();
+        return player.level() == level() && player.isAlive() && !player.isRemoved() && !player.isSpectator() && !player.isCreative();
     }
+
+    @Override public boolean hurt(DamageSource source, float amount) {
+        boolean accepted = super.hurt(source, amount);
+        if (accepted && amount > 0) combat.damaged();
+        return accepted;
+    }
+
+    // After reductions, before die(), so the final blow also counts without crediting bystanders.
+    @Override public void onDamageTaken(DamageContainer damage) {
+        super.onDamageTaken(damage);
+        if (damage.getNewDamage() > 0 && damage.getSource().getEntity() instanceof ServerPlayer player
+                && !player.isSpectator() && !player.isFakePlayer()) contributors.add(player.getUUID());
+    }
+
+    @Override public void die(DamageSource source) {
+        boolean wasDead = dead;
+        super.die(source);
+        if (!wasDead && dead && !isAlive() && level() instanceof ServerLevel level) {
+            for (UUID player : contributors) MathAdvancements.award(level.getServer(), player, "geometry/qed");
+            contributors.clear();
+        }
+    }
+
+    @Override public boolean removeWhenFarAway(double distance) { return false; }
 
     private void pickDestination(Vec3 center, double radius, boolean varyHeight) {
         destination = null;
@@ -484,6 +537,12 @@ public final class GeometryHolderEntity extends PathfinderMob {
 
     @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        combat.save(tag);
+        if (!contributors.isEmpty()) {
+            var players = new ListTag();
+            for (UUID id : contributors) players.add(NbtUtils.createUUID(id));
+            tag.put("GeometryContributors", players);
+        }
         tag.putBoolean("GeometryHolderSecondPhase", isSecondPhase());
         if (home != null) {
             CompoundTag anchor = new CompoundTag();
@@ -494,6 +553,11 @@ public final class GeometryHolderEntity extends PathfinderMob {
 
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        combat.load(tag); nearTarget = null;
+        contributors.clear();
+        for (Tag entry : tag.getList("GeometryContributors", Tag.TAG_INT_ARRAY)) {
+            if (entry instanceof IntArrayTag id && id.size() == 4) contributors.add(NbtUtils.loadUUID(id));
+        }
         entityData.set(SECOND_PHASE, tag.getBoolean("GeometryHolderSecondPhase") || getHealth() < getMaxHealth() * 0.4F);
         phaseVisualInitialized = false;
         phaseVisualTicks = previousPhaseVisualTicks = 0;

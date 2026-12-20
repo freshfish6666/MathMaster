@@ -40,6 +40,50 @@ __pycache__/
 run/
 !**/src/**/run/
 
-# Local AI handoff context (never commit or package)
-MATHMASTER_CONTEXT.local.md
+# Local workspace
+/*.local.md
+/AGENTS.md
 .local-backups/
+/.tripo/
+/logs/
+/references/
+/docs/local/
+/docs/building-*.md
+/docs/*-design-study.md
+/docs/*-redesign.md
+/docs/four-model.md
+
+# Editable sources distributed with the project
+/dev-assets/*
+!/dev-assets/digital-items/
+/dev-assets/digital-items/*
+!/dev-assets/digital-items/sprites16.txt
+!/dev-assets/prime-armor/
+/dev-assets/prime-armor/*
+!/dev-assets/prime-armor/silver.txt
+
+# Standalone checks for MathMaster rules
+/tools/*
+!/tools/quiz/
+/tools/quiz/*
+!/tools/quiz/validate_question_translations.py
+!/tools/checks/
+/tools/checks/*
+!/tools/checks/algebra-condemned-music/
+/tools/checks/algebra-condemned-music/*
+!/tools/checks/algebra-condemned-music/AlgebraCondemnedMusicCheck.java
+!/tools/checks/dream-encounter-music/
+/tools/checks/dream-encounter-music/*
+!/tools/checks/dream-encounter-music/DreamMusicCheck.java
+!/tools/checks/fairy-valley-music/
+/tools/checks/fairy-valley-music/*
+!/tools/checks/fairy-valley-music/FairyValleyMusicCheck.java
+!/tools/checks/geometry-holder-bar/
+/tools/checks/geometry-holder-bar/*
+!/tools/checks/geometry-holder-bar/BossTooltipLayoutCheck.java
+!/tools/checks/geometry-holder-music/
+/tools/checks/geometry-holder-music/*
+!/tools/checks/geometry-holder-music/GeometryHolderMusicCheck.java
+!/tools/checks/n-altar-music/
+/tools/checks/n-altar-music/*
+!/tools/checks/n-altar-music/NAltarMusicSequenceCheck.java

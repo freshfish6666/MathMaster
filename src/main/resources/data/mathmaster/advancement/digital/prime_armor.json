@@ -1,0 +1,42 @@
+{
+  "parent": "mathmaster:digital/steve",
+  "display": {
+    "icon": {
+      "id": "mathmaster:prime_chestplate"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.digital.prime_armor.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.digital.prime_armor.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "player": {
+          "equipment": {
+            "head": {
+              "items": "mathmaster:prime_helmet"
+            },
+            "chest": {
+              "items": "mathmaster:prime_chestplate"
+            },
+            "legs": {
+              "items": "mathmaster:prime_leggings"
+            },
+            "feet": {
+              "items": "mathmaster:prime_boots"
+            }
+          }
+        }
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

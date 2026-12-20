@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:algebra/scaffold",
+  "display": {
+    "icon": {
+      "id": "minecraft:pink_tulip"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.algebra.unknown.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.algebra.unknown.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

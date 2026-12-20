@@ -1,12 +1,13 @@
 package com.freshfish.mathmaster.axiom;
 
+import com.freshfish.mathmaster.advancement.MathAdvancements;
+import com.freshfish.mathmaster.event.ConfirmedDeathEffects;
 import com.freshfish.mathmaster.init.ModAttachments;
 import com.freshfish.mathmaster.intellect.EntityIntellectDefinition;
 import com.freshfish.mathmaster.intellect.EntityIntellectManager;
 import com.freshfish.mathmaster.intellect.InsightTargeting;
 import com.freshfish.mathmaster.intelligence.IntelligenceManager;
 import com.freshfish.mathmaster.item.AxiomCaseItem;
-import com.freshfish.mathmaster.pollution.DigitalPollutionManager;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -97,7 +98,7 @@ public final class AdditiveInverseSkill {
             message(player, "message.mathmaster.axiom.inverse.lost");
             return;
         }
-        if (!links.link(first.getUUID(), target.getUUID())) {
+        if (!links.link(first.getUUID(), target.getUUID(), player.getUUID())) {
             message(player, "message.mathmaster.axiom.inverse.already_linked");
             return;
         }
@@ -106,8 +107,8 @@ public final class AdditiveInverseSkill {
         makePersistent(target);
         beginHostility(first, target);
         PENDING_SELECTIONS.remove(player.getUUID());
-        skillData.setAdditiveInverseCooldownTicks((90 - 10 * level) * 20);
-        DigitalPollutionManager.add(player, 2 * level);
+        skillData.setAdditiveInverseCooldownTicks(AlgebraRing.cooldown(player, (90 - 10 * level) * 20));
+        AxiomCasts.complete(player, AxiomDefinition.ADDITIVE_INVERSE, AlgebraRing.pollutionCost(player, 2 * level));
         message(
                 player,
                 "message.mathmaster.axiom.inverse.success",
@@ -191,16 +192,24 @@ public final class AdditiveInverseSkill {
             return;
         }
         InverseLinkSavedData links = InverseLinkSavedData.get(level.getServer());
-        UUID partnerId = links.breakLink(event.getEntity().getUUID());
-        if (partnerId == null) {
-            return;
+        var pair = links.breakLink(event.getEntity().getUUID());
+        if (pair == null) return;
+        UUID partnerId = pair.other(event.getEntity().getUUID());
+        var pending = new InverseLinkSavedData.PendingDeath();
+        if (pair.caster() != null && event.getEntity() instanceof Enemy) {
+            // Keep instant linked damage, but never grant on a canceled or reversed first death.
+            ConfirmedDeathEffects.defer(event, "additive_inverse", () -> {
+                pending.confirmedCaster = pair.caster();
+                if (pending.partnerKilled) MathAdvancements.award(level.getServer(), pair.caster(), "axiom/cancel");
+                else links.setDirty();
+            });
         }
         LivingEntity partner = findLoadedEntity(level.getServer(), partnerId);
         if (partner == null) {
-            links.addPendingDeath(partnerId);
+            links.addPendingDeath(partnerId, pending);
             return;
         }
-        killAsInverse(partner);
+        killAsInverse(partner, pending);
     }
 
     @SubscribeEvent
@@ -210,9 +219,8 @@ public final class AdditiveInverseSkill {
             return;
         }
         InverseLinkSavedData links = InverseLinkSavedData.get(level.getServer());
-        if (links.consumePendingDeath(living.getUUID())) {
-            killAsInverse(living);
-        }
+        var pending = links.consumePendingDeath(living.getUUID());
+        if (pending != null) killAsInverse(living, pending);
     }
 
     @SubscribeEvent
@@ -256,10 +264,17 @@ public final class AdditiveInverseSkill {
         }
     }
 
-    private static void killAsInverse(LivingEntity entity) {
+    private static void killAsInverse(LivingEntity entity, InverseLinkSavedData.PendingDeath pending) {
+        boolean livingEnemy = entity instanceof Enemy && entity.isAlive();
         entity.hurt(entity.damageSources().genericKill(), Float.MAX_VALUE);
         if (entity.isAlive()) {
             entity.kill();
+        }
+        if (livingEnemy && ConfirmedDeathEffects.isConfirmed(entity)) {
+            pending.partnerKilled = true;
+            if (pending.confirmedCaster != null) {
+                MathAdvancements.award(entity.getServer(), pending.confirmedCaster, "axiom/cancel");
+            }
         }
     }
 

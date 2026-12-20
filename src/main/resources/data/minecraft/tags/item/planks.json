@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "mathmaster:fairy_valley_planks",
     "mathmaster:collatz_planks",
     "mathmaster:purple_collatz_planks",
     "mathmaster:blue_collatz_planks"

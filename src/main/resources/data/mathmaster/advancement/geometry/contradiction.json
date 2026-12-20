@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:geometry/reflected",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_sword"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.geometry.contradiction.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.geometry.contradiction.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

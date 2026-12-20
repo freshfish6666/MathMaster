@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:quiz/level_up",
+  "display": {
+    "icon": {
+      "id": "minecraft:book"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.quiz.sapiens.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.quiz.sapiens.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

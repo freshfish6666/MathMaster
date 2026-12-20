@@ -22,12 +22,6 @@ public final class MentalRampageMobEffect extends MobEffect {
                 0.10D,
                 AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
         );
-        addAttributeModifier(
-                Attributes.MOVEMENT_SPEED,
-                id("movement_speed"),
-                -0.10D,
-                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
-        );
     }
 
     private static ResourceLocation id(String attribute) {

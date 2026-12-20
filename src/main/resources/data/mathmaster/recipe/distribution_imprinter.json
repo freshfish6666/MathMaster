@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["LCL", "PWP", "PDP"],
+  "key": {
+    "L": { "item": "mathmaster:lingxu_ingot" },
+    "C": { "item": "mathmaster:probability_core" },
+    "P": { "tag": "mathmaster:collatz_planks" },
+    "W": { "item": "minecraft:crafting_table" },
+    "D": { "item": "minecraft:polished_deepslate" }
+  },
+  "result": { "id": "mathmaster:distribution_imprinter", "count": 1 }
+}

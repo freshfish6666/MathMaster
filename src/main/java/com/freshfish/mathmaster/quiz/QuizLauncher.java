@@ -2,12 +2,10 @@ package com.freshfish.mathmaster.quiz;
 
 import com.freshfish.mathmaster.intelligence.IntelligenceData;
 import com.freshfish.mathmaster.intelligence.IntelligenceManager;
-import com.freshfish.mathmaster.integration.IntegrationManager;
 import com.freshfish.mathmaster.menu.BookshelfQuizMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleMenuProvider;
 
@@ -45,11 +43,6 @@ public final class QuizLauncher {
         }
 
         QuizQuestion question = selectedQuiz.question();
-        ResourceLocation bookId = BuiltInRegistries.ITEM.getKey(bank.bookItem());
-        if (!IntegrationManager.tryStartQuiz(player, bookId, bank.difficulty())) {
-            return false;
-        }
-
         int correctOption = ThreadLocalRandom.current().nextInt(4);
         IntelligenceData intelligence = IntelligenceManager.get(player);
         int effectiveIq = IntelligenceManager.getEffectiveIq(player);

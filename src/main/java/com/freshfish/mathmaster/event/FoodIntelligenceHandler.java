@@ -1,5 +1,6 @@
 package com.freshfish.mathmaster.event;
 
+import com.freshfish.mathmaster.init.ModAttachments;
 import com.freshfish.mathmaster.init.ModItems;
 import com.freshfish.mathmaster.intelligence.IntelligenceManager;
 import com.freshfish.mathmaster.pollution.DigitalPollutionManager;
@@ -39,13 +40,28 @@ public class FoodIntelligenceHandler {
         }
 
         Item item = event.getItem().getItem();
-        if (item == Items.ENCHANTED_GOLDEN_APPLE) {
-            DigitalPollutionManager.reduce(player, 10);
+        int points = purification(item);
+        if (points > 0) {
+            if (sharedDrink(item)) player.getData(ModAttachments.PURIFYING_DRINKS).milkOrHoney(player, points);
+            else DigitalPollutionManager.reduce(player, points);
         }
         int delta = getIntelligenceDelta(item);
         if (delta != 0) {
             IntelligenceManager.addExperience(player, delta);
         }
+    }
+
+    public static boolean sharedDrink(Item item) {
+        return item == Items.MILK_BUCKET || item == Items.HONEY_BOTTLE;
+    }
+
+    public static int purification(Item item) {
+        if (item == Items.MILK_BUCKET) return 2;
+        if (item == Items.HONEY_BOTTLE || item == ModItems.PALINDROME_GUMMY.get()) return 3;
+        if (item == Items.GOLDEN_APPLE) return 5;
+        if (item == Items.ENCHANTED_GOLDEN_APPLE) return 30;
+        if (item == ModItems.FAIRY_VALLEY_FRUIT.get()) return 1;
+        return 0;
     }
 
     private int getIntelligenceDelta(Item item) {

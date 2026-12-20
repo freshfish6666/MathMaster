@@ -1,0 +1,48 @@
+{
+  "type": "minecraft:entity",
+  "random_sequence": "mathmaster:entities/fitting_mannequin",
+  "pools": [
+    {
+      "name": "string",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.6}],
+      "entries": [{"type": "minecraft:item", "name": "minecraft:string"}],
+      "functions": [{
+        "function": "minecraft:set_count",
+        "count": {"type": "minecraft:uniform", "min": 1, "max": 3}
+      }]
+    },
+    {
+      "name": "leather",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.35}],
+      "entries": [{"type": "minecraft:item", "name": "minecraft:leather"}],
+      "functions": [{
+        "function": "minecraft:set_count",
+        "count": {"type": "minecraft:uniform", "min": 1, "max": 2}
+      }]
+    },
+    {
+      "name": "iron_nugget",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.3}],
+      "entries": [{"type": "minecraft:item", "name": "minecraft:iron_nugget"}],
+      "functions": [{
+        "function": "minecraft:set_count",
+        "count": {"type": "minecraft:uniform", "min": 2, "max": 5}
+      }]
+    },
+    {
+      "name": "wool",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.2}],
+      "entries": [{"type": "minecraft:tag", "name": "minecraft:wool", "expand": true}]
+    },
+    {
+      "name": "mannequin_joint",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.12}],
+      "entries": [{"type": "minecraft:item", "name": "mathmaster:mannequin_joint"}]
+    }
+  ]
+}

@@ -58,6 +58,9 @@ public class NineEntity extends PathfinderMob {
 
     @Override
     public void tick() {
+        if (getTarget() != null && com.freshfish.mathmaster.axiom.AlgebraRing.digitized(getTarget())) {
+            setTarget(null); getNavigation().stop();
+        }
         super.tick();
         // The model turns with the head, so keep its narrow rectangular box aligned to that facing.
         setBoundingBox(makeBoundingBox());
@@ -89,6 +92,7 @@ public class NineEntity extends PathfinderMob {
     }
 
     private void alertNearbyNines(Player player) {
+        if (com.freshfish.mathmaster.axiom.AlgebraRing.digitized(player)) return;
         double alertRadiusSqr = ALERT_RADIUS * ALERT_RADIUS;
         for (NineEntity nine : level().getEntitiesOfClass(
                 NineEntity.class,
@@ -127,6 +131,8 @@ public class NineEntity extends PathfinderMob {
 
     @Override
     public boolean doHurtTarget(Entity target) {
+        if (target instanceof net.minecraft.world.entity.LivingEntity living
+                && com.freshfish.mathmaster.axiom.AlgebraRing.digitized(living)) return false;
         double damage = getAttackDamageForDifficulty();
         if (damage <= 0.0D) {
             return false;
@@ -153,6 +159,13 @@ public class NineEntity extends PathfinderMob {
     @Override
     public boolean canPickUpLoot() {
         return false;
+    }
+
+    @Override public boolean canAttack(net.minecraft.world.entity.LivingEntity target) {
+        return !com.freshfish.mathmaster.axiom.AlgebraRing.digitized(target) && super.canAttack(target);
+    }
+    @Override public void setTarget(@Nullable net.minecraft.world.entity.LivingEntity target) {
+        super.setTarget(target != null && com.freshfish.mathmaster.axiom.AlgebraRing.digitized(target) ? null : target);
     }
 
     @Override

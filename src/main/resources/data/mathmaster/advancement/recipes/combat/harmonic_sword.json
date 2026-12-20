@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_harmonic_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "mathmaster:harmonic_core"}]}
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {"recipe": "mathmaster:harmonic_sword"}
+    }
+  },
+  "requirements": [["has_harmonic_core", "has_the_recipe"]],
+  "rewards": {"recipes": ["mathmaster:harmonic_sword"]}
+}

@@ -1,5 +1,5 @@
 {
-  "parent": "mathmaster:quiz/root",
+  "parent": "mathmaster:quiz/complete_junior_high",
   "display": {
     "icon": {
       "id": "mathmaster:senior_high_math"

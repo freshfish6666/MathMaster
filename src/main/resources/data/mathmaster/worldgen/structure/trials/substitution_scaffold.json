@@ -1,0 +1,8 @@
+{
+  "type": "mathmaster:substitution_scaffold",
+  "biomes": "#mathmaster:has_structure/substitution_scaffold",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "mathmaster:trials/substitution_scaffold"
+}

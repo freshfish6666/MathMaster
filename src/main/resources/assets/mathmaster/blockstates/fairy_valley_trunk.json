@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "axis=x,unveiled=false": {
+      "model": "mathmaster:block/fairy_valley/trunk_fairy",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,unveiled=false": {
+      "model": "mathmaster:block/fairy_valley/trunk_fairy"
+    },
+    "axis=z,unveiled=false": {
+      "model": "mathmaster:block/fairy_valley/trunk_fairy",
+      "x": 90
+    },
+    "axis=x,unveiled=true": {
+      "model": "mathmaster:block/fairy_valley/trunk_unveiled",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,unveiled=true": {
+      "model": "mathmaster:block/fairy_valley/trunk_unveiled"
+    },
+    "axis=z,unveiled=true": {
+      "model": "mathmaster:block/fairy_valley/trunk_unveiled",
+      "x": 90
+    }
+  }
+}

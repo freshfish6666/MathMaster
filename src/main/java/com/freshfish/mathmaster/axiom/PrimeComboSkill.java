@@ -1,9 +1,9 @@
 package com.freshfish.mathmaster.axiom;
 
+import com.freshfish.mathmaster.imprint.ImprintEffects;
 import com.freshfish.mathmaster.init.ModAttachments;
 import com.freshfish.mathmaster.init.ModItems;
 import com.freshfish.mathmaster.network.PrimeComboStatePayload;
-import com.freshfish.mathmaster.pollution.DigitalPollutionManager;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import net.minecraft.network.chat.Component;
@@ -77,7 +77,9 @@ public final class PrimeComboSkill {
         if (countCores(player)==0) { message(player,"no_core"); return; }
         if (cap(player.getMaxHealth())<2) { message(player,"no_prime"); return; }
         SESSIONS.put(player,new Session(player));
-        data.setPrimeComboCooldownTicks(AxiomCooldownHandler.applyRingBypass(player,cooldownTicks(level)));
+        data.setPrimeComboCooldownTicks(AlgebraRing.cooldown(player,cooldownTicks(level)));
+        AxiomCasts.complete(player, AxiomDefinition.PRIME_COMBO, AlgebraRing.pollutionCost(player, 0));
+        if (!player.isAlive()) return;
         sync(player,level);
         message(player,"started");
     }
@@ -85,11 +87,11 @@ public final class PrimeComboSkill {
     /** Called by the one primary hurt invocation in Player.attack; sweep damage never enters here. */
     public static boolean hurtPrimary(Player attacker, Entity target, DamageSource source, float amount) {
         if (!(attacker instanceof ServerPlayer player) || !(target instanceof LivingEntity)
-                || attacker.isAutoSpinAttack()) return target.hurt(source,amount);
+                || attacker.isAutoSpinAttack()) return ImprintEffects.meleeHit(attacker, target, source, amount);
         Session session=validSession(player);
-        if (session==null) return target.hurt(source,amount);
+        if (session==null) return ImprintEffects.meleeHit(attacker, target, source, amount);
         int available=countCores(player), limit=cap(player.getMaxHealth());
-        if (available==0 || limit<2) { stop(player); return target.hurt(source,amount); }
+        if (available==0 || limit<2) { stop(player); return ImprintEffects.meleeHit(attacker, target, source, amount); }
         int current=Math.min(session.prime,limit);
         int prime=current==0 ? 2 : advance(current,limit);
         int cost=1;
@@ -102,14 +104,14 @@ public final class PrimeComboSkill {
         Hit hit=new Hit(player,target,source,session,prime,cost);
         Hit previous=CURRENT_HIT.get(); CURRENT_HIT.set(hit);
         try {
-            boolean hurt=target.hurt(source,amount);
+            boolean hurt=ImprintEffects.meleeHit(attacker, target, source, amount);
             if (hit.added && hit.effective) {
                 consumeCores(player,hit.cost);
                 // Never resurrect a session interrupted by thorns/death/other nested damage.
                 if (SESSIONS.get(player)==session) {
                     session.prime=hit.prime; session.lastHit=player.level().getGameTime();
                 }
-                DigitalPollutionManager.add(player,1);
+                AxiomCasts.charge(player, 1);
                 if (validSession(player)!=null) sync(player,level);
             }
             return hurt;

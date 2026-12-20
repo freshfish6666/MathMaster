@@ -1,0 +1,24 @@
+{
+  "parent": "mathmaster:end/defeat",
+  "display": {
+    "icon": {
+      "id": "minecraft:echo_shard"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.end.soul.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.end.soul.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "sends_telemetry_event": false
+}

@@ -1,0 +1,27 @@
+{
+  "parent": "mathmaster:algebra/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherite_ingot"
+    },
+    "title": {
+      "translate": "advancements.mathmaster.algebra.integers.title"
+    },
+    "description": {
+      "translate": "advancements.mathmaster.algebra.integers.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "completed": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "mathmaster:z_altar"
+      }
+    }
+  },
+  "sends_telemetry_event": false
+}

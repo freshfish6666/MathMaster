@@ -1,7 +1,10 @@
 package com.freshfish.mathmaster.event;
 
+import com.freshfish.mathmaster.advancement.MathAdvancements;
 import com.freshfish.mathmaster.axiom.AxiomDefinition;
 import com.freshfish.mathmaster.axiom.AxiomEffectManager;
+import com.freshfish.mathmaster.axiom.EquippedAxiomCase;
+import com.freshfish.mathmaster.axiom.GeometricPrism;
 import com.freshfish.mathmaster.entity.EightEntity;
 import com.freshfish.mathmaster.entity.NineEntity;
 import com.freshfish.mathmaster.entity.SevenEntity;
@@ -11,6 +14,7 @@ import com.freshfish.mathmaster.init.ModItems;
 import com.freshfish.mathmaster.init.ModMobEffects;
 import com.freshfish.mathmaster.intellect.EntityIntellectDefinition;
 import com.freshfish.mathmaster.intellect.EntityIntellectManager;
+import com.freshfish.mathmaster.item.AxiomCaseItem;
 import com.freshfish.mathmaster.pollution.DigitalPollutionManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,19 +24,39 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.util.RandomSource;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import top.theillusivec4.curios.api.event.CurioChangeEvent;
+
+import java.util.EnumSet;
 
 public final class AxiomPassiveHandler {
     private static final int MAX_NEARBY_DIGITAL_MOBS = 12;
 
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onEquipCase(CurioChangeEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getSlotIndex() != 0
+                || !EquippedAxiomCase.SLOT_ID.equals(event.getIdentifier())
+                || !(event.getTo().getItem() instanceof AxiomCaseItem)) return;
+        MathAdvancements.award(player, "axiom/library");
+        var categories = EnumSet.noneOf(AxiomDefinition.AxiomCategory.class);
+        for (var axiom : AxiomCaseItem.getAxioms(event.getTo())) {
+            if (GeometricPrism.isGeometry(axiom) && GeometricPrism.isEquipped(player)) continue;
+            categories.add(axiom.category());
+        }
+        if (categories.size() >= 5) MathAdvancements.award(player, "axiom/encyclopedia");
+    }
+
     @SubscribeEvent
     public void onNaturalDigitalMob(FinalizeSpawnEvent event) {
         if (event.getSpawnType() != MobSpawnType.NATURAL
-                || !(event.getEntity() instanceof NineEntity original)) {
+                || !(event.getEntity() instanceof NineEntity original)
+                || !Level.OVERWORLD.equals(event.getLevel().getLevel().dimension())) {
             return;
         }
         ServerLevel level = event.getLevel().getLevel();
@@ -43,6 +67,7 @@ public final class AxiomPassiveHandler {
         if (level.random.nextDouble() < fraction) {
             extraCount++;
         }
+        if (extraCount == 0) return;
         int nearby = level.getEntitiesOfClass(
                 NineEntity.class,
                 original.getBoundingBox().inflate(96.0D),
@@ -56,6 +81,7 @@ public final class AxiomPassiveHandler {
 
     @SubscribeEvent
     public void onDigitalMobKilled(LivingDeathEvent event) {
+        if (event.getSource().is(TenthSlot.ECHO)) return;
         var target = event.getEntity();
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)
                 || !(target.level() instanceof ServerLevel level)) {
@@ -70,26 +96,23 @@ public final class AxiomPassiveHandler {
             return;
         }
         int axiomLevel = AxiomEffectManager.getEquippedLevel(player, AxiomDefinition.PEANO_AXIOMS);
-        if (axiomLevel <= 0 || player.getRandom().nextFloat() >= 0.2F * axiomLevel) {
-            return;
-        }
-        NineEntity successor = successorType.create(level);
-        if (successor == null) {
-            return;
-        }
-        successor.moveTo(target.getX(), target.getY(), target.getZ(), target.getYRot(), target.getXRot());
-        EventHooks.finalizeMobSpawn(
-                successor,
-                level,
-                level.getCurrentDifficultyAt(successor.blockPosition()),
-                MobSpawnType.TRIGGERED,
-                null
-        );
-        level.addFreshEntity(successor);
+        if (axiomLevel <= 0) return;
+        var position = target.position();
+        float yaw = target.getYRot(), pitch = target.getXRot();
+        ConfirmedDeathEffects.defer(event, "peano_successor", () -> {
+            if (player.getRandom().nextFloat() >= 0.2F * axiomLevel) return;
+            NineEntity successor = successorType.create(level);
+            if (successor == null) return;
+            successor.moveTo(position.x, position.y, position.z, yaw, pitch);
+            EventHooks.finalizeMobSpawn(successor, level,
+                    level.getCurrentDifficultyAt(successor.blockPosition()), MobSpawnType.TRIGGERED, null);
+            if (level.addFreshEntity(successor)) MathAdvancements.award(player, "axiom/successor");
+        });
     }
 
     @SubscribeEvent
     public void onIntelligentCreatureKilled(LivingDeathEvent event) {
+        if (event.getSource().is(TenthSlot.ECHO)) return;
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)
                 || event.getEntity().getKillCredit() != player
                 || !(event.getEntity().level() instanceof ServerLevel level)) {
@@ -109,8 +132,7 @@ public final class AxiomPassiveHandler {
                 || target.getData(ModAttachments.PRIME_MARK).isActive(level.getGameTime());
         if (intellect == null
                 || axiomLevel <= 0
-                || primeMarked
-                || player.getRandom().nextFloat() >= 0.2F * axiomLevel) {
+                || primeMarked) {
             return;
         }
 
@@ -118,10 +140,14 @@ public final class AxiomPassiveHandler {
         if (dropCount <= 0) {
             return;
         }
-        if (target.spawnAtLocation(new ItemStack(ModItems.PRIME_CORE.get(), dropCount)) == null) {
-            return;
-        }
-        DigitalPollutionManager.add(player, axiomLevel);
+        ConfirmedDeathEffects.defer(event, "arithmetic_core", () -> {
+            if (player.getRandom().nextFloat() >= 0.2F * axiomLevel) return;
+            var drop = target.spawnAtLocation(new ItemStack(ModItems.PRIME_CORE.get(), dropCount));
+            if (drop != null && drop.isAddedToLevel()) {
+                DigitalPollutionManager.add(player, axiomLevel);
+                MathAdvancements.award(player, "axiom/arithmetic");
+            }
+        });
     }
 
     static int countPrimeFactors(int value) {

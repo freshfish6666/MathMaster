@@ -1,0 +1,192 @@
+{
+  "type": "minecraft:entity",
+  "random_sequence": "mathmaster:entities/fairy_flower_boss",
+  "pools": [
+    {
+      "name": "fairy_valley_bookmark",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:fairy_valley_bookmark"
+        }
+      ]
+    },
+    {
+      "name": "flower_mask",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:flower_mask"
+        }
+      ]
+    },
+    {
+      "name": "probability_core",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:probability_core",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 6, "max": 10}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lingxu_ingot",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:lingxu_ingot",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 2, "max": 5}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "prime_core",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:prime_core",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 2, "max": 4}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "prime_nugget",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.6}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:prime_nugget",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 3, "max": 7}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "golden_apple",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.6}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {"type": "minecraft:uniform", "min": 1, "max": 3}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "advanced_math_study_note",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.35}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mathmaster:advanced_math_study_note"
+        }
+      ]
+    },
+    {
+      "name": "enchanted_golden_apple",
+      "rolls": 1,
+      "conditions": [{"condition": "minecraft:random_chance", "chance": 0.08}],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:enchanted_golden_apple"
+        }
+      ]
+    },
+    {
+      "name": "music_box",
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "mathmaster:even_music_box",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {"nbt": "{MusicBoxes:{RewardVoice:0}}"}
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "mathmaster:triangular_music_box",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {"nbt": "{MusicBoxes:{RewardVoice:1}}"}
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "mathmaster:fibonacci_music_box",
+              "conditions": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {"nbt": "{MusicBoxes:{RewardVoice:2}}"}
+                }
+              ]
+            },
+            {
+              "type": "minecraft:loot_table",
+              "value": {
+                "pools": [
+                  {
+                    "name": "random_voice",
+                    "rolls": 1,
+                    "entries": [
+                      {"type": "minecraft:item", "name": "mathmaster:even_music_box"},
+                      {"type": "minecraft:item", "name": "mathmaster:triangular_music_box"},
+                      {"type": "minecraft:item", "name": "mathmaster:fibonacci_music_box"}
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
