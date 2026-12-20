@@ -1,5 +1,27 @@
 # MathMaster 更新日志
 
+## 1.4.0 — 2026-12-20
+
+### 中文
+
+- 加入数字维度，可通过数学殿堂的传送门进入，传送门是单向的。
+- 数字维度加入数字荒原、绯霞花谷、分形叠城和考拉兹之森四大地表群系，以及独特的数学地貌、地下洞穴、矿物、植被和区域音乐。
+- 新增武器谐谱、分谱附魔、素纹套装和分布刻印台。
+- 新增日月仪、小花的面具、旧日合影、数列八音盒等多种饰品，以及新的食物、材料和战利品。
+- 完善数字污染净化机制。答对数学书题目、睡眠及食用特定食物均可降低污染。
+- 重构并扩充成就系统，共 93 项成就，覆盖从初次答题到数字维度的完整冒险流程。
+- 数字维度加入零点之井、地海罗盘与守门人。集齐四种不同的权柄，在井底留下投影。通往地海的大门将在后续版本开放。
+
+### English
+
+- Added the Digital Dimension. You can enter through the one-way portal in the Mathematics Hall.
+- The Digital Dimension features four surface biomes — the Digital Wasteland, Crimson Glow Valley, Fractal Stacked City, and Collatz Forest — along with unique mathematical landforms, underground caves, ores, vegetation, and regional music.
+- Added a new weapon, Harmonic Spectrum, along with the Spectral Split enchantment, the Primeweave armor set, and the Distribution Imprinter.
+- Added new accessories, including the Celestial Dial, Little Flower’s Mask, Old Group Photo, and number sequence music boxes, as well as new foods, materials, and loot.
+- Expanded the ways to reduce Digital Pollution. You can lower it by answering math book questions correctly, sleeping, or eating certain foods.
+- Revamped and expanded the advancement system. The 93 advancements cover the entire adventure from your first quiz to the Digital Dimension.
+- Added the Zero Well, Subterranean Compass, and Gatekeeper to the Digital Dimension. Gather four distinct authorities and leave their projections at the bottom of the well. The gate to the Subterranean Sea will open in a future update.
+
 ## 1.3.2 — 2026-11-17
 
 ### 中文
