@@ -26,6 +26,12 @@ repositories {
             includeGroup "maven.modrinth"
         }
     }
+    maven {
+        url = "https://maven.ftb.dev/releases"
+        content {
+            includeGroup "dev.ftb.mods"
+        }
+    }
     ivy {
         name = "MCphoneGitHubReleases"
         url = uri("https://github.com/november521/mcphone/releases/download")
@@ -101,6 +107,23 @@ dependencies {
 
     compileOnly "maven.modrinth:jade:${jade_version}"
     localRuntime "maven.modrinth:jade:${jade_version}"
+
+    // FTB Chunks is optional. The claim lookup also uses FTB Library's ChunkDimPos.
+    [chunks: ftb_chunks_version, library: ftb_library_version].each { module, ftbVersion ->
+        def localJar = providers.gradleProperty("ftb_${module}_compile_jar")
+        if (localJar.isPresent()) {
+            compileOnly files(localJar.get())
+        } else {
+            compileOnly("dev.ftb.mods:ftb-${module}-neoforge:${ftbVersion}") { transitive = false }
+        }
+    }
+
+    // Only the optional server-side swing adapter references Better Combat.
+    if (providers.gradleProperty("better_combat_compile_jar").isPresent()) {
+        compileOnly files(providers.gradleProperty("better_combat_compile_jar").get())
+    } else {
+        compileOnly "maven.modrinth:better-combat:${better_combat_version}"
+    }
 
     def manualMcphoneJar = file("run/mods/mcphone-${mcphone_version}.jar")
     if (providers.gradleProperty("mcphone_compile_jar").isPresent()) {

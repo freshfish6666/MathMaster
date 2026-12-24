@@ -71,6 +71,7 @@ public final class TenthSlot {
     // NeoForge resets attack strength at the end of Player.attack. This redirect covers only
     // the original target and lets the existing prime/imprint pipeline run exactly once.
     public static boolean hurtPrimary(Player attacker, Entity target, DamageSource source, float amount) {
+        if (!BetterCombatSwing.isPrimary(attacker, target)) return target.hurt(source, amount);
         if (!(attacker instanceof ServerPlayer player) || !(target instanceof LivingEntity victim)
                 || target instanceof ArmorStand || !player.isAlive() || player.isSpectator() || player.isAutoSpinAttack()
                 || player.getAttackStrengthScale(.5F) <= .9F || player.getCooldowns().isOnCooldown(ModItems.TENTH_SLOT.get())) {

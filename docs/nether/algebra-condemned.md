@@ -168,7 +168,8 @@
 ## 接触方块破坏与穿越
 
 - `entity/AlgebraCondemnedTerrain.java` 在存活、非NoAI、非乘坐Boss的服务端tick及实际移动接触步检查中央身体，不使用装饰翼或整条预警弧线提前清场；普通飞行、吼叫、冲撞均遵守这个被动机制。路径/方块查询须在已加载区块与世界边界/高度内，不改玩家的run世界或全局游戏规则。
-- 大多数接触方块采用当前版本末影龙相同的 `CommonHooks.canEntityDestroy` → `Level.removeBlock(pos,false)` 路径，遵守mobGriefing、方块自身canEntityDestroy与LivingDestroyBlockEvent等保护事件；普通方块无物品掉落，原生容器移除行为保留。每次接触步最多一次原版2008破坏效果，不使用爆炸、不扩大到翼/附近建筑。空气与液体方块跳过；水浸普通方块移除后按原生规则留下流体。
+- 身体接触破坏遵守 `mobGriefing`、方块自身的 `canEntityDestroy` 和 NeoForge 破坏事件。跳过空气、液体、箱子等带方块实体的方块，以及事件处理时已被替换的方块。普通方块无物品掉落，水浸方块移除后按原生规则留下流体。每次接触步最多一次原版 2008 破坏效果，不使用爆炸，范围不扩大到翼或附近建筑。
+- 开启 FTB Chunks 领地保护时，按目标方块所在区块检查队伍的生物破坏权限。喷射和环身火球的地形爆炸还要求允许爆炸破坏，喷射火球的直接点火同样检查两项权限。火球跳过带方块实体的方块。后续原版火势蔓延仍由服务器控制。判定入口为 `entity/TerrainProtection.java`。
 - 原版 `minecraft:dragon_immune` / `dragon_transparent` 标签以及硬度<0的不可破坏方块保留，Boss可以穿过；已检查黑曜石、哭泣黑曜石、末地石与基岩。免疫标签可由数据包扩展。`mixin/AlgebraCondemnedBlockCollisionMixin.java` 仅过滤此Boss的原生BlockCollisions查询，原版移动仍执行；不全局设置noPhysics，不让玩家、骷髅恶魔或箭穿墙。不可破坏方块不对该Boss产生窒息判定。
 - mobGriefing关闭或保护事件否决的一般方块保留且继续阻挡，免疫/不可破坏方块仍能穿过。玩家方块放置、挖掘和其他实体的破坏规则不改；该机制不增加自然生成、血祭或试炼召唤。
 

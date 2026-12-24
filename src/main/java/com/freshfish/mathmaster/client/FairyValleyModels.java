@@ -19,9 +19,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
-import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -30,6 +30,7 @@ import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
 import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 
 @EventBusSubscriber(modid = MathMaster.MODID, value = Dist.CLIENT)
 public final class FairyValleyModels {
@@ -39,7 +40,8 @@ public final class FairyValleyModels {
     private static final int MIN_Y = 80;
     private static final int MAX_Y = 127;
     private static final int CHUNKS_PER_REGION = FairyValleyLayout.REGION_SIZE / 16;
-    private static volatile View view = new View(null, Set.of());
+    private static final View EMPTY = new View(null, Set.of());
+    private static volatile View view = EMPTY;
 
     private FairyValleyModels() {}
 
@@ -63,12 +65,12 @@ public final class FairyValleyModels {
     }
 
     static void receive(ClientLevel level, List<Long> unveiled) {
+        if (level != Minecraft.getInstance().level || !DigitalDimension.LEVEL.equals(level.dimension())) return;
         var next = Set.copyOf(unveiled);
         var previous = view;
-        var light = level.getLightEngine();
-        view = new View(light, next);
+        view = new View(level, next);
 
-        var old = previous.light == light ? previous.unveiled : Set.<Long>of();
+        var old = previous.level == level ? previous.unveiled : Set.<Long>of();
         var changed = new HashSet<>(old);
         changed.removeAll(next);
         for (long region : next) {
@@ -78,7 +80,8 @@ public final class FairyValleyModels {
     }
 
     static void ensureLevel(ClientLevel level) {
-        if (view.light != level.getLightEngine()) view = new View(level.getLightEngine(), Set.of());
+        if (view.level != level && level == Minecraft.getInstance().level)
+            view = new View(level, Set.of());
     }
 
     @SubscribeEvent
@@ -87,13 +90,18 @@ public final class FairyValleyModels {
             ensureLevel(level);
     }
 
-    static void reset() {
-        if (view.light != null) view = new View(null, Set.of());
+    @SubscribeEvent
+    public static void onLevelUnload(LevelEvent.Unload event) {
+        if (event.getLevel() == view.level) reset();
     }
 
-    static boolean unveiled(BlockAndTintGetter world, BlockPos pos) {
+    static void reset() {
+        if (view != EMPTY) view = EMPTY;
+    }
+
+    static boolean unveiled(ClientLevel level, BlockPos pos) {
         var current = view;
-        return current.light != null && world.getLightEngine() == current.light && current.contains(pos);
+        return current.level == level && current.contains(pos);
     }
 
     private static void refresh(ClientLevel level, Set<Long> regions) {
@@ -122,7 +130,9 @@ public final class FairyValleyModels {
         }
     }
 
-    private record View(LevelLightEngine light, Set<Long> unveiled) {
+    // Chunk builders may supply a read-only slice without a light engine (e.g. Sodium).
+    // Publish level identity and region membership together; workers never query the live level.
+    private record View(ClientLevel level, Set<Long> unveiled) {
         boolean contains(BlockPos pos) {
             return unveiled.contains(FairyValleyLayout.region(pos.getX(), pos.getZ()));
         }
@@ -144,7 +154,7 @@ public final class FairyValleyModels {
             if (state.hasProperty(FairyValleyPlants.FAIRY_ONLY) && state.getValue(FairyValleyPlants.FAIRY_ONLY))
                 return withPhase(original, false);
             var current = view;
-            if (current.light == null || world.getLightEngine() != current.light
+            if (current.level == null || (world instanceof Level && world != current.level)
                     || pos.getY() < MIN_Y || pos.getY() > MAX_Y) return original;
             return withPhase(original, current.contains(pos));
         }

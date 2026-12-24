@@ -44,7 +44,8 @@ public final class HarmonicSwordAttack {
     public static void withAttack(Player player, Entity target, Runnable attack) {
         Swing previous = MELEE.get();
         Swing swing = null;
-        if (previous == null && player instanceof ServerPlayer server && fullyCharged(server)) {
+        if (previous == null && player instanceof ServerPlayer server && fullyCharged(server)
+                && BetterCombatSwing.canSwingSword(server, target)) {
             var sword = eligibleSword(server);
             if (!sword.isEmpty()) swing = new Swing(server, target, sword);
         }
@@ -65,7 +66,7 @@ public final class HarmonicSwordAttack {
         Swing swing = MELEE.get();
         if (swing == null || swing.player != player) return;
         boolean bladeHit = swing.bladeHit;
-        launch(swing);
+        if (BetterCombatSwing.claimWave(swing.player)) launch(swing);
         if (!bladeHit || swing.sword.isEmpty()) return;
         int before = HarmonicSwordItem.charge(swing.sword);
         int after = Math.min(HarmonicSwordItem.MAX_CHARGE, before + IntelligenceManager.getEffectiveIq(swing.player));

@@ -93,7 +93,8 @@ public final class StevePhaseTransition {
             equipped = true;
             equip();
             for (var player : level.players()) {
-                if (origin.distanceToSqr(player.position()) <= AUDIENCE_RANGE * AUDIENCE_RANGE
+                if (!player.isFakePlayer() && player.connection != null
+                        && origin.distanceToSqr(player.position()) <= AUDIENCE_RANGE * AUDIENCE_RANGE
                         && player.connection.hasChannel(StevePhaseTwoImpactPayload.TYPE)) {
                     PacketDistributor.sendToPlayer(player, StevePhaseTwoImpactPayload.INSTANCE);
                 }

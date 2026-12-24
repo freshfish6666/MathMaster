@@ -70,7 +70,7 @@ public final class StevePowerOrb extends Entity {
         double radius = DIAMETER / 2;
         Vec3 center = position().add(0, radius, 0);
         for (ServerPlayer player : server.getEntitiesOfClass(ServerPlayer.class, getBoundingBox(),
-                p -> p.isAlive() && !p.isCreative() && !p.isSpectator())) {
+                p -> p.isAlive() && !p.isFakePlayer() && !p.isCreative() && !p.isSpectator())) {
             if ((!openClaim && !recipients.contains(player.getUUID()))
                     || !FourPowerOrb.touches(center, player.getBoundingBox(), radius)) {
                 continue;

@@ -119,7 +119,8 @@ public final class RefutationShieldHandler {
         try {
             attack.run();
             if (scope != null && scope.effective && held(scope.player, scope.shield, scope.level)
-                    && INSTANCE.active(scope.player) == null) addCharge(scope.player, scope.shield, scope.iq);
+                    && INSTANCE.active(scope.player) == null && BetterCombatSwing.claimShieldCharge(scope.player))
+                addCharge(scope.player, scope.shield, scope.iq);
         } finally {
             if (previous == null) MELEE.remove(); else MELEE.set(previous);
         }

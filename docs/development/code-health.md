@@ -3,8 +3,8 @@
 ## 数学书答案协议
 
 - 入口：`quiz/QuizLauncher.java#openQuiz`、`menu/BookshelfQuizMenu.java#clickMenuButton`，Java路径均相对`src/main/java/com/freshfish/mathmaster/`。
-- 开屏数据直接发送正确答案文本、错误答案文本和`correctOption`；客户端无需求解题目即可知道正确按钮。服务端验证按钮索引和本题是否已答，但不限制开题至作答的最短间隔或连续请求频率。
-- 奖励发放仍遵守各题库和每日领取次数限制。
+- 开屏数据直接发送正确答案文本、错误答案文本和 `correctOption`，客户端无需求解题目即可知道正确按钮。服务端核对菜单持有者、当前菜单、存活与旁观状态、按钮索引和本题是否已答。协议仍未限制开题至作答的最短间隔或连续请求频率。
+- 个人奖励与学习笔记的溢出、补发和冷却见[多人结算](../systems/quiz-banks.md#多人结算)。奖励发放仍遵守各题库和每日领取次数限制。
 
 ## 污染满值结算
 

@@ -1,5 +1,6 @@
 package com.freshfish.mathmaster.axiom;
 
+import com.freshfish.mathmaster.event.ConfirmedDeathEffects;
 import com.freshfish.mathmaster.init.ModAttachments;
 import com.freshfish.mathmaster.init.ModMobEffects;
 import com.freshfish.mathmaster.intellect.EntityIntellectManager;
@@ -62,6 +63,13 @@ public final class EuclidPrimeInfinitySkill {
             return;
         }
 
+        int currentPrime = dead.getData(ModAttachments.PRIME_MARK).getPrime();
+        int duration = mark.getDuration();
+        ConfirmedDeathEffects.onMobDeath(event, "euclid_prime_infinity",
+                () -> spawnSuccessor(level, dead, currentPrime, duration));
+    }
+
+    private static void spawnSuccessor(ServerLevel level, LivingEntity dead, int currentPrime, int duration) {
         Entity created = dead.getType().create(level);
         if (!(created instanceof LivingEntity replacement)) {
             return;
@@ -76,8 +84,7 @@ public final class EuclidPrimeInfinitySkill {
                     null
             );
         }
-        int currentPrime = dead.getData(ModAttachments.PRIME_MARK).getPrime();
-        applyMark(replacement, nextPrime(currentPrime), mark.getDuration());
+        applyMark(replacement, nextPrime(currentPrime), duration);
         level.addFreshEntityWithPassengers(replacement);
         replacement.syncData(ModAttachments.PRIME_MARK);
     }

@@ -82,7 +82,7 @@ public final class FourPowerOrb extends Entity {
         if (deathSite == null) placeAboveGround(server); // Old saved orbs are positioned once on load.
         Vec3 center = position().add(0, RADIUS, 0);
         for (ServerPlayer player : server.getEntitiesOfClass(ServerPlayer.class, getBoundingBox(),
-                p -> p.isAlive() && !p.isSpectator() && touches(center, p.getBoundingBox(), RADIUS))) {
+                p -> p.isAlive() && !p.isSpectator() && !p.isFakePlayer() && touches(center, p.getBoundingBox(), RADIUS))) {
             if (!portalOpened && tickCount >= nextSearch) {
                 nextSearch = tickCount + SEARCH_RETRY_TICKS;
                 portalOpened = DigitalPortalOpening.openNearest(server, deathSite, throne);

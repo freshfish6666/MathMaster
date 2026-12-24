@@ -264,6 +264,7 @@ public final class FairyValleyPhases extends SavedData {
 
     private void syncPlayers(ServerLevel level) {
         for (var player : level.players()) {
+            if (player.isFakePlayer() || player.connection == null) continue;
             var pos = player.blockPosition();
             long region = FairyValleyLayout.region(pos.getX(), pos.getZ());
             int phase = isInValley(player) ? (unveiled(region) ? 2 : 1) : 0;

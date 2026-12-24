@@ -1,5 +1,6 @@
 package com.freshfish.mathmaster.entity;
 
+import java.util.HashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -53,16 +54,22 @@ final class AlgebraFireballEffects {
         AABB scan = AABB.ofSize(center, power * 4 + 4, power * 4 + 4, power * 4 + 4);
         if (!level.hasChunksAt(BlockPos.containing(scan.minX, scan.minY, scan.minZ),
                 BlockPos.containing(scan.maxX, scan.maxY, scan.maxZ))) return;
+        // Many explosion rays visit the same cell. Ask protection handlers once, including denials.
+        var permitted = new HashMap<BlockPos, BlockState>();
         var calculator = new EntityBasedExplosionDamageCalculator(ball) {
             @Override public boolean shouldDamageEntity(Explosion explosion, Entity entity) { return false; }
             @Override public float getKnockbackMultiplier(Entity entity) { return 0; }
             @Override public boolean shouldBlockExplode(Explosion explosion, BlockGetter reader,
                     BlockPos pos, BlockState state, float remainingPower) {
-                return bounds.intersects(new AABB(pos)) && level.isInWorldBounds(pos)
-                        && level.getWorldBorder().isWithinBounds(pos)
-                        && !AlgebraCondemnedTerrain.passThrough(state, level, pos)
-                        && CommonHooks.canEntityDestroy(level, pos, attacker)
-                        && super.shouldBlockExplode(explosion, reader, pos, state, remainingPower);
+                if (state.isAir() || state.hasBlockEntity() || !bounds.intersects(new AABB(pos))
+                        || !super.shouldBlockExplode(explosion, reader, pos, state, remainingPower)) return false;
+                if (!permitted.containsKey(pos)) {
+                    boolean allowed = !AlgebraCondemnedTerrain.passThrough(state, level, pos)
+                            && TerrainProtection.allows(level, pos, true)
+                            && CommonHooks.canEntityDestroy(level, pos, attacker);
+                    permitted.put(pos.immutable(), allowed ? state : null);
+                }
+                return permitted.get(pos) == state;
             }
         };
         var interaction = level.getGameRules().getBoolean(GameRules.RULE_MOB_EXPLOSION_DROP_DECAY)
@@ -72,6 +79,9 @@ final class AlgebraFireballEffects {
                 ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, SoundEvents.GENERIC_EXPLODE);
         if (EventHooks.onExplosionStart(level, explosion)) return;
         explosion.explode();
+        // Detonate handlers can edit both the list of targets and the blocks themselves.
+        explosion.getToBlow().removeIf(pos -> permitted.get(pos) == null || !level.isLoaded(pos)
+                || level.getBlockState(pos) != permitted.get(pos));
         explosion.finalizeExplosion(false); // Existing skill particles/sound play once.
     }
 }

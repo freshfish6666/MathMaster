@@ -547,6 +547,8 @@
   "commands.mathmaster.query.levels": "%1$s has IQ %2$s",
   "message.mathmaster.level_up": "Your IQ increased to %1$s",
   "message.mathmaster.anti_addiction": "You've answered a lot of questions recently, take a break!",
+  "message.mathmaster.quiz.reward_pending": "Your inventory is full. Quiz rewards will arrive when you make room.",
+  "message.mathmaster.study_note.no_space": "Could not deliver the note. Free an inventory slot and try again.",
   "message.mathmaster.highest_reward_daily_limit": "You have reached today's highest-tier reward limit. You can keep answering, but this answer grants no item rewards.",
   "menu.mathmaster.bookshelf_quiz": "Bookshelf Quiz",
   "menu.mathmaster.guide": "MathMaster Guide",

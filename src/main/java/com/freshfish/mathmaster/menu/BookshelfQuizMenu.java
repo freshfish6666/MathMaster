@@ -9,8 +9,10 @@ import com.freshfish.mathmaster.intelligence.IntelligenceManager;
 import com.freshfish.mathmaster.quiz.QuizBank;
 import com.freshfish.mathmaster.quiz.QuizProgressManager;
 import com.freshfish.mathmaster.quiz.QuizQuestion;
+import com.freshfish.mathmaster.quiz.QuizQuestionManager;
 import com.freshfish.mathmaster.quiz.QuizLauncher;
 import com.freshfish.mathmaster.reward.RewardManager;
+import com.freshfish.mathmaster.reward.PersonalRewards;
 import com.freshfish.mathmaster.reward.HighestTierRewardLimit;
 import com.freshfish.mathmaster.reward.QuizPenaltyManager;
 import com.freshfish.mathmaster.reward.QuizPurification;
@@ -41,10 +43,13 @@ public class BookshelfQuizMenu extends AbstractContainerMenu {
     private static final int UNANSWERED_STATE = 0;
     private static final int CORRECT_STATE_OFFSET = ANSWER_BUTTON_COUNT + 1;
 
+    private final Player owner;
     private final BlockPos bookshelfPos;
     private final boolean requiresBookshelf;
     private final QuizBank quizBank;
     private final ResourceLocation questionId;
+    private QuizQuestion serverQuestion;
+    private long checkedGeneration;
     private final DataSlot answerState = DataSlot.standalone();
     private final int questionNumber;
     private final String questionText;
@@ -116,6 +121,8 @@ public class BookshelfQuizMenu extends AbstractContainerMenu {
                 intelligenceExperience,
                 intelligenceRequiredXp
         );
+        this.serverQuestion = question;
+        this.checkedGeneration = QuizQuestionManager.getReloadGeneration();
     }
 
     private BookshelfQuizMenu(
@@ -139,6 +146,7 @@ public class BookshelfQuizMenu extends AbstractContainerMenu {
             int intelligenceRequiredXp
     ) {
         super(ModMenuTypes.BOOKSHELF_QUIZ.get(), containerId);
+        this.owner = playerInventory.player;
         this.bookshelfPos = bookshelfPos.immutable();
         this.requiresBookshelf = requiresBookshelf;
         this.quizBank = quizBank;
@@ -221,8 +229,17 @@ public class BookshelfQuizMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
+        if (player != owner || !player.isAlive()) return false;
+        if (serverQuestion != null && !isAnswered()) {
+            long generation = QuizQuestionManager.getReloadGeneration();
+            // Compare the full question once per reload, including edits under an unchanged ID.
+            if (generation != checkedGeneration) {
+                if (!QuizQuestionManager.getQuestions(quizBank).contains(serverQuestion)) return false;
+                checkedGeneration = generation;
+            }
+        }
         if (!this.requiresBookshelf) {
-            return player.isAlive();
+            return true;
         }
         if (!player.level().getBlockState(this.bookshelfPos).is(Blocks.BOOKSHELF)) {
             return false;
@@ -236,7 +253,8 @@ public class BookshelfQuizMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (!(player instanceof ServerPlayer serverPlayer)) {
+        if (!(player instanceof ServerPlayer serverPlayer) || player != owner
+                || player.containerMenu != this || player.isSpectator()) {
             return false;
         }
 
@@ -318,7 +336,7 @@ public class BookshelfQuizMenu extends AbstractContainerMenu {
         }
 
         for (ItemStack reward : RewardManager.getRewards(difficulty, level)) {
-            giveItemStack(player, reward);
+            PersonalRewards.giveQuizItem(player, reward);
         }
     }
 
@@ -330,7 +348,7 @@ public class BookshelfQuizMenu extends AbstractContainerMenu {
                 player.level().addFreshEntity(bolt);
             }
             case THREE_CAT_MILK_POWDER ->
-                    giveItemStack(player, new ItemStack(ModItems.THREE_CAT_MILK_POWDER.get()));
+                    PersonalRewards.giveQuizItem(player, new ItemStack(ModItems.THREE_CAT_MILK_POWDER.get()));
             case DAMAGE -> player.hurt(player.damageSources().generic(), 1.0F);
             case BLINDNESS -> player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0));
             case NONE -> {
@@ -338,9 +356,4 @@ public class BookshelfQuizMenu extends AbstractContainerMenu {
         }
     }
 
-    private void giveItemStack(ServerPlayer player, ItemStack stack) {
-        if (!player.getInventory().add(stack)) {
-            player.spawnAtLocation(stack);
-        }
-    }
 }

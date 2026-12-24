@@ -103,7 +103,8 @@ public final class FourSoulLock {
 
     private static boolean valid(ServerPlayer player, Session state) {
         return player.isAlive() && !player.isRemoved() && player.serverLevel() == state.level
-                && !player.isSpectator() && !player.isCreative();
+                && !player.isSpectator() && !player.isCreative()
+                && state.owner.isAlive() && state.owner.level() == state.level;
     }
 
     static boolean belongsTo(ServerPlayer player, FourEntity owner) {
@@ -157,12 +158,17 @@ public final class FourSoulLock {
 
     private static void release(ServerPlayer player, boolean completed) {
         Session state = SESSIONS.remove(player);
-        if (state == null || !valid(player, state)) return;
-        // Align the client with the server-simulated body while preserving the kick impulse.
-        player.teleportTo(player.getX(), player.getY(), player.getZ());
-        player.connection.send(new ClientboundSetEntityMotionPacket(player));
+        if (state == null || !player.isAlive() || player.isRemoved() || player.serverLevel() != state.level) return;
+        if (!player.isSpectator() && !player.isCreative()) {
+            // Align the client with the server-simulated body while preserving the kick impulse.
+            player.teleportTo(player.getX(), player.getY(), player.getZ());
+            player.connection.send(new ClientboundSetEntityMotionPacket(player));
+        }
+        // A mode change also ends the effect for observers. Losing the caster is not a completed return.
         broadcast(player, state, FourSoulStatePayload.RETURN, 0);
-        if (completed && state.owner.hallChallenge().challenged()) MathAdvancements.award(player, "end/soul");
+        if (completed && valid(player, state) && state.owner.hallChallenge().challenged()) {
+            MathAdvancements.award(player, "end/soul");
+        }
     }
 
     static void releaseSouls(FourEntity owner) {

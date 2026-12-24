@@ -233,7 +233,8 @@ public final class SteveEntity extends PathfinderMob {
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return !isPhaseTransitioning() && target instanceof Player && target.level() == level()
+        return !isPhaseTransitioning() && target instanceof Player player && !player.isFakePlayer()
+                && target.level() == level()
                 && super.canAttack(target) && !isAlliedTo(target)
                 && isInForest(level(), blockPosition()) && isInForest(level(), target.blockPosition());
     }
@@ -846,7 +847,8 @@ public final class SteveEntity extends PathfinderMob {
                 && (getHealth() < health || getAbsorptionAmount() < absorption || isPhaseTransitioning())) {
             footwork.stop();
             ServerPlayer attacker = SteveSwordCounter.meleePlayer(source);
-            if (source.getEntity() instanceof ServerPlayer player && !player.isCreative() && !player.isSpectator()) {
+            if (source.getEntity() instanceof ServerPlayer player && !player.isFakePlayer()
+                    && !player.isCreative() && !player.isSpectator()) {
                 rewardParticipants.add(player.getUUID());
                 if (attacker != null) SteveMimic.hit(attacker);
             }

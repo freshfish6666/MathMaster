@@ -6,6 +6,8 @@ import com.freshfish.mathmaster.init.ModAttachments;
 import com.freshfish.mathmaster.menu.MathMasterGuideMenu;
 import com.freshfish.mathmaster.quiz.QuizBank;
 import com.freshfish.mathmaster.quiz.QuizQuestionManager;
+import com.freshfish.mathmaster.reward.PersonalRewards;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -37,6 +39,7 @@ public record ClaimStudyNotePayload(String bankId) implements CustomPacketPayloa
     private static void handle(ClaimStudyNotePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)
+                    || !player.isAlive() || player.isSpectator()
                     || !(player.containerMenu instanceof MathMasterGuideMenu menu)) {
                 return;
             }
@@ -58,13 +61,13 @@ public record ClaimStudyNotePayload(String bankId) implements CustomPacketPayloa
             }
 
             ItemStack note = noteItem.getDefaultInstance();
-            boolean delivered = player.getInventory().add(note);
-            if (!delivered) {
-                var dropped = player.drop(note, false);
-                delivered = dropped != null && dropped.isAddedToLevel();
+            PersonalRewards.insert(player, note);
+            if (!note.isEmpty()) {
+                player.displayClientMessage(Component.translatable("message.mathmaster.study_note.no_space"), true);
+                return;
             }
             player.getCooldowns().addCooldown(noteItem, bank.difficulty() * 20);
-            if (delivered) MathAdvancements.award(player, "axiom/review");
+            MathAdvancements.award(player, "axiom/review");
         });
     }
 

@@ -59,6 +59,19 @@ data/<命名空间>/entity_intellect/<文件名>.json
 
 `required_mod` 是可选的模组 ID。MathMaster 内置其他模组的兼容 JSON 时应填写它，以便目标模组未安装时跳过该定义。服务器执行 `/reload` 后重新读取数据；`integrations.external_entity_intellect = false` 会统一禁用所有非 `minecraft` 命名空间的生物定义。
 
+## Better Combat
+
+适配 Minecraft 1.21.1 的 Better Combat（NeoForge，已核对 2.2.5、2.3.2 和 2.4.0）。一次挥击可以伤到多个目标。每名玩家的每次挥击独立结算，同一游戏刻内的两次挥击也分别处理。
+
+- 主手攻击优先取挥击名单中的准星目标。准星没有指向名单内的实体时，选本次实际攻击的第一个非盔甲架生物。主目标伤害被取消时，[素数连击](systems/prime-combo.md)不收费、不推进，[第十格](digital-dimension/collatz-forest/forest-loot.md#第十格)不记录这次攻击，旁边的敌人不会接替主目标。
+- 主手的近战刻印、素数连击、第十格和[谐谱](equipment/harmonic-sword.md)的刀刃采样只在主目标上判定一次。其他目标仍按 Better Combat 的规则承伤。
+- 谐谱满蓄力时，主手一挥只触发一次剑气。砍中船或盔甲架也能发射，但这些目标不提供样本或充能。双持时，副手的攻击和空挥均不会借用主手效果或耗掉留给主手的强化剑气。
+- [反证之盾](equipment/refutation-shield.md)按整次挥击统计。任一合格目标实际损失生命或吸收心即可充能一次。全部挥空、格挡或被取消时不充能。
+
+## FTB Library
+
+MathMaster 为数字生物、分身、几何构造体和花谷生物等提供 19 个实体图标。FTB Library 按实体 ID 从 `assets/ftblibrary/textures/faces/mathmaster/` 加载图标。资源包可覆盖同名 PNG，无需额外配置。
+
 ## Jade
 
 Jade 是可选依赖，不会打包进 MathMaster。安装后，MathMaster 对具有智识定义的生物仅追加两行：

@@ -11,7 +11,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -26,8 +28,19 @@ public final class HarmonicSwordClient {
         // Vanilla has already reset the local attack timer here; the server checks its pre-swing value.
         var player = event.getEntity();
         if (player.level().isClientSide && !CourtCinematic.active() && !CityHuskCinematic.active() && !MirrorInfluence.locked() && !player.isSpectator()
-                && !HarmonicSwordItem.waveSource(player).isEmpty())
+                && !HarmonicSwordItem.waveSource(player).isEmpty()
+                && !(ModList.get().isLoaded("bettercombat") && BetterCombat.offHandSwing(player)))
             PacketDistributor.sendToServer(HarmonicEmptySwingPayload.INSTANCE);
+    }
+
+    // Better Combat also posts LeftClickEmpty for the second hand, before sending its attack.
+    // Keep its optional API out of the base listener's class signatures.
+    private static final class BetterCombat {
+        static boolean offHandSwing(Player player) {
+            if (!(player instanceof net.bettercombat.api.EntityPlayer_BetterCombat combat)) return false;
+            var attack = combat.getCurrentAttack();
+            return attack != null && attack.isOffHand();
+        }
     }
 
     public static boolean deferBlockAttack(Minecraft minecraft) {

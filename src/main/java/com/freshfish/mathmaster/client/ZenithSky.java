@@ -18,12 +18,14 @@ import com.freshfish.mathmaster.network.ZenithPayload;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.ShaderInstance;
@@ -32,6 +34,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -43,6 +46,8 @@ import org.joml.Matrix4f;
 /** The shared clock drives a targeted solar gaze or a dimension-wide lunar event. */
 @EventBusSubscriber(modid = MathMaster.MODID, value = Dist.CLIENT)
 public final class ZenithSky {
+    public static final ResourceLocation SUN = ResourceLocation.fromNamespaceAndPath(MathMaster.MODID, "textures/environment/zenith_sun.png");
+    public static final ResourceLocation MOON = ResourceLocation.fromNamespaceAndPath(MathMaster.MODID, "textures/environment/zenith_moon_phases.png");
     private static ShaderInstance shader;
     private static ZenithSky gaze;
     private record Moonfall(ClientLevel level, long start, LunarTide tide) {
@@ -187,10 +192,30 @@ public final class ZenithSky {
         return solar == null ? SolarPattern.GAZE : solar.pattern();
     }
 
+    /** Match the vanilla draw and the post-composite pass, including the court handoff. */
+    public static float cloudedRain(ClientLevel level, float partialTick, float rain) {
+        float cover = Math.max(.72F * FourCastWeather.strength(level, partialTick),
+                WastelandWeatherEffects.cloudCover(level, partialTick));
+        cover = Math.max(cover, .96F * SteveEclipseAtmosphere.strength(level, partialTick));
+        cover = Math.max(cover, CourtClient.veil(partialTick));
+        return rain + (1 - rain) * cover;
+    }
+
+    public static boolean lateSky() {
+        return shader != null && CourtClient.skyAwakened() && ShaderCompat.active();
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void afterComposite(RenderLevelStageEvent event) {
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL && lateSky() && !ShaderCompat.shadowPass())
+            PackSky.render(event, Minecraft.getInstance().level);
+    }
+
     @SubscribeEvent
     public static void render(RenderLevelStageEvent event) {
         // Gameplay warnings survive shader failure. Never draw stale coordinates in a new level.
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || !CourtClient.skyAwakened()) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || !CourtClient.skyAwakened()
+                || ShaderCompat.shadowPass()) return;
         if (fall != null && fall.level == Minecraft.getInstance().level) {
             float age = fall.age(event.getPartialTick().getGameTimeDeltaPartialTick(false));
             if (age >= 0 && age < LunarFall.DURATION) fall.tide.draw(event, fall.level, age);
@@ -384,12 +409,26 @@ public final class ZenithSky {
 
     /** Only the moon draw supplies the original view matrix. Both discs retain vanilla rain opacity. */
     public static void draw(MeshData mesh, Operation<Void> original, Matrix4f moonView, float partial) {
+        if (lateSky()) {
+            // Some packs never submit vanilla sky geometry. Rebuild both discs from the clock later.
+            mesh.close();
+        } else if (shader == null || !CourtClient.skyAwakened() || CourtClient.sinceSkyJoin(partial) <= 0) {
+            original.call(mesh);
+        } else {
+            drawDisc(mesh, data -> original.call(data), moonView, partial);
+        }
+    }
+
+    static void drawAfterComposite(Matrix4f view, float partial, MeshData sun) {
+        RenderSystem.setShaderTexture(0, SUN);
+        drawDisc(sun, BufferUploader::drawWithShader, null, partial);
+        RenderSystem.setShaderTexture(0, MOON);
+        drawDisc(null, BufferUploader::drawWithShader, view, partial);
+    }
+
+    private static void drawDisc(MeshData mesh, Consumer<MeshData> draw, Matrix4f moonView, float partial) {
         var level = Minecraft.getInstance().level;
         double join = CourtClient.sinceSkyJoin(partial);
-        if (shader == null || !CourtClient.skyAwakened() || join <= 0) {
-            original.call(mesh);
-            return;
-        }
         double time = level.getGameTime() + (double)partial;
         int previousOverlay = RenderSystem.getShaderTexture(1);
         if (moonView != null) {
@@ -404,7 +443,7 @@ public final class ZenithSky {
                 var disc = frame.disc();
                 shader.safeGetUniform("Disc").set((float)phase,disc.orbit(),0F,disc.halfWidth()/100F);
                 shader.safeGetUniform("Crimson").set((float)t,frame.veil(),frame.radius(),frame.offset());
-                mesh.close();
+                if (mesh != null) mesh.close();
                 mesh = lunarQuad(moonView,phase,disc);
             } else if (mirror != null && mirror.level == level) {
                 var disc = mirror.disc(partial);
@@ -413,22 +452,25 @@ public final class ZenithSky {
                 shader.safeGetUniform("Disc").set((float)phase, disc.orbit(), disc.detail(), 0F);
                 shader.safeGetUniform("Mirror").set(glass.silver(), glass.strain(), glass.ripple(),
                         portrait < 0 ? 0F : glass.portrait());
-                mesh.close();
+                if (mesh != null) mesh.close();
                 mesh = lunarQuad(moonView, phase, disc);
                 if (portrait >= 0) RenderSystem.setShaderTexture(1, portrait);
             } else if (age >= 0 && age < SoleMoon.DURATION) {
                 var frame = SoleMotion.sample(time, age, level.getTimeOfDay(partial) * Math.TAU, phase);
                 shader.safeGetUniform("Sole").set((float)age, frame.growth(), frame.pulse(), 1F);
                 shader.safeGetUniform("Disc").set((float)phase, frame.orbit(), frame.detail(), 0F);
-                mesh.close();
+                if (mesh != null) mesh.close();
                 mesh = soleMesh(moonView, frame);
             } else if (fall != null && fall.level == level && fall.age(partial) >= 0 && fall.age(partial) < LunarFall.DURATION) {
                 var disc = MoonMotion.sample(time, fall.age(partial), level.getTimeOfDay(partial) * Math.TAU);
                 shader.safeGetUniform("Disc").set((float)phase, disc.orbit(), disc.detail(), disc.surge());
-                mesh.close();
+                if (mesh != null) mesh.close();
                 mesh = lunarQuad(moonView, phase, disc);
             } else {
-                shader.safeGetUniform("Disc").set((float)phase, ZenithMotion.orbit(time, join), 0F, 0F);
+                float orbit = ZenithMotion.orbit(time, join);
+                shader.safeGetUniform("Disc").set((float)phase, orbit, 0F, 0F);
+                if (mesh == null) mesh = lunarQuad(moonView, phase, new MoonMotion.Disc(
+                        level.getTimeOfDay(partial) * Mth.TWO_PI, 20, orbit, 0, 0));
             }
         } else {
             var eye = sample(level, time, join, partial);
@@ -445,7 +487,7 @@ public final class ZenithSky {
             // Glowing pixels add light with zero coverage. The opaque pupil must also darken the sky.
             RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
                     GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-            original.call(mesh);
+            draw.accept(mesh);
         } finally {
             RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE,
                     GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);

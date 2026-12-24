@@ -5,10 +5,13 @@ import com.freshfish.mathmaster.dimension.CourtPuzzle.Station;
 import com.freshfish.mathmaster.dimension.CourtShow;
 import com.freshfish.mathmaster.network.CourtStatePayload;
 import com.freshfish.mathmaster.worldgen.CourtLayout;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexSorting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LightTexture;
@@ -28,16 +31,56 @@ final class CourtRenderer {
     // The reflection always samples the vanilla resources, independently of the awakened sky.
     private static final RenderType SUN = RenderType.eyes(ResourceLocation.withDefaultNamespace("textures/environment/sun.png"));
     private static final RenderType MOON = RenderType.eyes(ResourceLocation.withDefaultNamespace("textures/environment/moon_phases.png"));
+    private static ByteBufferBuilder storage;
+    private static MultiBufferSource.BufferSource local;
 
     private CourtRenderer() {}
 
+    // Iris can coalesce the ink, glow and celestial sprites even when no pack is selected.
+    // The show's endBatch(type) boundaries must flush immediately and in authoring order.
+    private static MultiBufferSource.BufferSource buffers() {
+        if (!ShaderCompat.installed()) return Minecraft.getInstance().renderBuffers().bufferSource();
+        if (local == null) {
+            storage = new ByteBufferBuilder(64 * 1024);
+            local = MultiBufferSource.immediate(storage);
+        }
+        return local;
+    }
+
+    static void releaseBuffers() {
+        if (storage != null) storage.close();
+        storage = null;
+        local = null;
+    }
+
     static void draw(RenderLevelStageEvent event, ClientLevel level, CourtStatePayload state, double time,
                      double searchAge, double showAge, double side, float partial, boolean resonance) {
+        var camera = event.getCamera().getPosition();
+        if (state.solved() == CourtPuzzle.ALL && showAge < 0
+                && CourtPuzzle.center(state.court().orElseThrow()).distanceToSqr(camera) >= 36 * 36) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+            submit(event.getPoseStack(), camera, level, state, time, searchAge, showAge, side, partial, resonance);
+            return;
+        }
+        // Iris has finished compositing into the main target. Its world depth is still present.
+        // AFTER_LEVEL has an empty pose and the world view has already been popped.
+        if (!PostWorldPass.canDraw(event)) return;
+        var pose = new PoseStack();
+        pose.mulPose(event.getModelViewMatrix());
+        try (var pass = new PostWorldPass()) {
+            RenderSystem.setProjectionMatrix(event.getProjectionMatrix(), VertexSorting.DISTANCE_TO_ORIGIN);
+            // Vanilla eyes and lightning both sample fog. The pack has already applied it.
+            RenderSystem.setShaderFogStart(10000);
+            RenderSystem.setShaderFogEnd(10001);
+            submit(pose, camera, level, state, time, searchAge, showAge, side, partial, resonance);
+        }
+    }
+
+    private static void submit(PoseStack pose, Vec3 camera, ClientLevel level, CourtStatePayload state, double time,
+                               double searchAge, double showAge, double side, float partial, boolean resonance) {
         var court = state.court().orElseThrow();
-        Vec3 camera = event.getCamera().getPosition();
         Vec3 center = CourtPuzzle.center(court);
-        PoseStack pose = event.getPoseStack();
-        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        var buffers = buffers();
         // Subtract camera coordinates in doubles before submitting float vertices at distant courts.
         var frame = new Frame(pose, buffers, camera);
         if (state.solved() == CourtPuzzle.ALL) {

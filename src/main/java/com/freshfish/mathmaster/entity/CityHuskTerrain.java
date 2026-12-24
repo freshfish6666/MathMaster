@@ -18,7 +18,8 @@ final class CityHuskTerrain {
 
     static boolean canBreak(BlockGetter level, CityHusk husk, BlockPos pos, BlockState state) {
         return !state.isAir() && !state.hasBlockEntity() && husk.inCity(pos)
-                && state.getDestroySpeed(level, pos) >= 0 && state.canEntityDestroy(level, pos, husk);
+                && state.getDestroySpeed(level, pos) >= 0 && TerrainProtection.allows(husk.level(), pos)
+                && state.canEntityDestroy(level, pos, husk);
     }
 
     static void breakBlock(ServerLevel level, CityHusk husk, BlockPos pos, BlockState state) {

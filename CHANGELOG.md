@@ -1,5 +1,65 @@
 # MathMaster 更新日志
 
+## 1.4.0-fix — 2026-12-24
+
+### 中文
+
+本次修复版在游戏内仍显示为 1.4.0。请用 `MathMaster-1.4.0-fix.jar` 替换旧版，联机时客户端和服务端都要更新。
+
+#### 数字维度与画面
+
+- 修复安装 Sodium 后，加载绯霞花谷的植物模型可能导致客户端崩溃的问题。
+- 改善 Iris 光影兼容性，修复部分光影下回阶之庭的观测弧、解谜演出和觉醒后的日月无法正常显示的问题。
+- 优化数字维度新区块的生成速度。打开传送确认界面时会提前加载落点及周边区块，缩短切换维度后的等待时间。
+- 补齐数字 5 的刷怪蛋模型和 FTB Library 中缺失的 19 个 MathMaster 生物图标。
+
+#### 战斗与领地保护
+
+- 修复使用 Better Combat 一剑击中多个目标时，素数连击额外消耗素数核心、增加数字污染，反证之盾重复充能的问题。范围伤害保留，素数连击和第十格只对主目标生效。
+- 修复 Better Combat 双持时，副手攻击或挥空会消耗主手谐谱强化剑气的问题。主手一次挥击命中多个目标也只触发一次剑气。
+- 修复队友击败数字 4 后，离魂的玩家仍需等待才能恢复行动的问题。离魂中途解除时不再误授「我看见我了」成就。
+- 修复其他模组阻止生物死亡后，加法逆元仍会伤害另一端、素数标记仍会生成继承者的问题。
+- 修复城骸和代数受刑者无视 FTB Chunks 领地保护拆墙的问题。即使攻击来自领地外，也会按方块所在领地的权限判定。代数受刑者的火球只有在领地同时允许生物破坏和爆炸破坏时才能炸毁方块或直接点火。
+- 即使在领地外，代数受刑者的身体碰撞和火球也不再直接破坏箱子、木桶、熔炉等带方块实体的方块。
+
+#### 饰品与多人奖励
+
+- 修复数理之戒和公理匣放在 Curios 扩展槽位时可能不生效的问题。装备多个匣子时，按槽位顺序使用第一个有效的匣子。处理重复饰品时优先保留正在生效的一件。
+- 整理旧公理匣或装备几何棱镜时，背包装不下的笔记会留在原匣中。腾出空间后重新开匣即可取回。
+- 修复背包满时答题奖励可能掉在地上、被其他玩家或漏斗收走的问题。放不下的奖励和休息零食会为本人暂存，腾出空间后自动补发，重生或重新登录后仍可收到。
+- 从指南领取学习笔记时，背包已满会提示腾出空位并重新领取。笔记不再掉在地上或丢失，成功放入背包后才开始冷却。
+- 通过书架或 MCphone 答题时，只接受本人对当前题目的首次有效提交。若在作答期间重载数据包，被修改或删除的题目会自动关闭，未变更的题目仍可继续作答。
+- Steve 不再把自动化模组的假玩家当成攻击目标或计入光球奖励名单。修复假玩家接触数字 4 或 Steve 的光球时可能引发的服务端异常，以及假玩家在场时 Steve 转阶段或绯霞花谷同步可能引发的异常。
+
+### English
+
+This patch still appears as 1.4.0 in-game. Replace the old JAR with `MathMaster-1.4.0-fix.jar`. For multiplayer, update both the server and all clients.
+
+#### Digital Dimension and visuals
+
+- Fixed a client crash that could occur when Sodium loaded plant models in Crimson Glow Valley.
+- Fixed an issue where some Iris shader packs hid the Returning Court’s observation arcs and puzzle sequences or the sun and moon after awakening.
+- Improved chunk generation speed in the Digital Dimension. Opening the portal confirmation screen now preloads the destination and nearby chunks to reduce the wait after changing dimensions.
+- Restored the missing model for the 5 Spawn Egg and added 19 missing MathMaster entity icons for FTB Library.
+
+#### Combat and claim protection
+
+- Fixed Better Combat swings consuming extra Prime Cores, adding extra Digital Pollution, and charging the Shield of Refutation multiple times when hitting several enemies. Area damage still applies, but only the primary target counts for Prime Combo and The Tenth Slot.
+- Fixed offhand swings in Better Combat spending the main hand’s empowered Harmonic Spectrum wave, even on a miss. A main-hand swing now triggers the wave only once regardless of how many enemies it hits.
+- Players can move again as soon as a teammate defeats Digit 4 during soul separation. Ending the effect early no longer grants the “I Saw Myself” advancement.
+- Fixed Additive Inverse damaging the linked creature and Prime Mark spawning a successor when another mod prevented a mob’s death.
+- Fixed City Husks and Algebra Condemned ignoring FTB Chunks protection, even when attacking from outside a claim. The boss’s fireballs can only destroy blocks or start fires directly if the affected claim allows both mob griefing and explosion damage.
+- Algebra Condemned can no longer destroy chests, barrels, furnaces, or other blocks with block entities by touching them or hitting them with fireballs, even outside claims.
+
+#### Accessories and multiplayer rewards
+
+- Fixed the Ring of Mathematical Principles and Axiom Cases failing to work in extra Curios slots. Only the first case in an active functional slot takes effect. When removing duplicate accessories, the game now keeps the active copy first.
+- Notes that do not fit in your inventory when updating an old Axiom Case or equipping a Geometric Prism stay in their original case. Make room and reopen the case to retrieve them.
+- Quiz rewards and break snacks that do not fit in your inventory are now held for you instead of dropping where other players or hoppers can collect them. They arrive automatically when you have room, even after respawning or logging back in.
+- Claiming Study Notes from the guide with a full inventory no longer risks losing the notes or starting the cooldown. Free a slot and claim them again. The cooldown starts only when you receive the notes.
+- Bookshelf and MCphone quizzes now accept only the first valid submission from the player who opened the question. If data packs reload before you answer, the quiz closes only if the question changed or was removed.
+- Fixed Steve targeting automation mods’ fake players and reserving orb rewards for them. Fixed server errors when fake players touched Digit 4’s or Steve’s power orb, or were present during Steve’s phase change or a Crimson Glow Valley state update.
+
 ## 1.4.0 — 2026-12-20
 
 ### 中文

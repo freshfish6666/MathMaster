@@ -5,6 +5,7 @@ import com.freshfish.mathmaster.worldgen.CaveSeamFeature;
 import com.freshfish.mathmaster.worldgen.CollatzForestFeature;
 import com.freshfish.mathmaster.worldgen.CollatzForestLayout;
 import com.freshfish.mathmaster.worldgen.DigitalCaves;
+import com.freshfish.mathmaster.worldgen.DigitalColumnCache;
 import com.freshfish.mathmaster.worldgen.DigitalOreFeature;
 import com.freshfish.mathmaster.worldgen.DigitalRelief;
 import com.freshfish.mathmaster.worldgen.DigitalStrata;
@@ -48,6 +49,7 @@ public final class ModValleyWorldgen {
         DENSITY.register("digital_relief", DigitalRelief.CODEC::codec);
         DENSITY.register("digital_caves", DigitalCaves.CODEC::codec);
         DENSITY.register("subterranean_height", SubterraneanSea.Height.CODEC::codec);
+        DENSITY.register("digital_column_cache", DigitalColumnCache.CODEC::codec);
         MATERIALS.register("subterranean_strata", SubterraneanStrata.CODEC::codec);
         MATERIALS.register("digital_strata", DigitalStrata.CODEC::codec);
         FEATURES.register("cave_seams", CaveSeamFeature::new);

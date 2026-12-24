@@ -4,6 +4,7 @@ import com.freshfish.mathmaster.MathMaster;
 import com.freshfish.mathmaster.init.ModBlocks;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -24,7 +25,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
+@EventBusSubscriber(modid = MathMaster.MODID)
 public final class DigitalDimension {
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(MathMaster.MODID, "digital_dimension");
     public static final ResourceLocation WASTELAND_BIOME = ResourceLocation.fromNamespaceAndPath(MathMaster.MODID, "digital_wasteland");
@@ -35,6 +40,15 @@ public final class DigitalDimension {
     public static final ChunkPos ARRIVAL_CHUNK = new ChunkPos(ARRIVAL);
 
     private DigitalDimension() {}
+
+    @SubscribeEvent
+    public static void onArrival(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (LEVEL.equals(event.getTo()) && event.getEntity() instanceof ServerPlayer player) {
+            // getOnPos otherwise reads the previous dimension's support coordinates in the new
+            // level on the first movement tick, synchronously generating an unrelated chunk.
+            player.mainSupportingBlockPos = Optional.empty();
+        }
+    }
 
     static boolean nearArrival(BlockPos pos, int radius) {
         double dx = (double) pos.getX() - ENTRY_COLUMN.getX();

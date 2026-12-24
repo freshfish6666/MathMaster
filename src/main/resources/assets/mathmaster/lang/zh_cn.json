@@ -547,6 +547,8 @@
   "commands.mathmaster.query.levels": "%1$s 的智商为 %2$s",
   "message.mathmaster.level_up": "你的智商提升到了 %1$s",
   "message.mathmaster.anti_addiction": "你已经连续做了很多题，休息一下吧～",
+  "message.mathmaster.quiz.reward_pending": "背包已满，腾出空间后会自动补发答题奖励。",
+  "message.mathmaster.study_note.no_space": "笔记未能发放，请腾出一格背包后重新领取。",
   "message.mathmaster.highest_reward_daily_limit": "你今天的最高级奖励次数已用完，仍可继续答题，但本次不会获得物品奖励。",
   "menu.mathmaster.bookshelf_quiz": "书架问答",
   "menu.mathmaster.guide": "数学大师手册",

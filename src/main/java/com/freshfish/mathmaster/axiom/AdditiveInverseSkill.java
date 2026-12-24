@@ -192,10 +192,17 @@ public final class AdditiveInverseSkill {
             return;
         }
         InverseLinkSavedData links = InverseLinkSavedData.get(level.getServer());
-        var pair = links.breakLink(event.getEntity().getUUID());
+        var pair = links.findLink(event.getEntity().getUUID());
         if (pair == null) return;
         UUID partnerId = pair.other(event.getEntity().getUUID());
         var pending = new InverseLinkSavedData.PendingDeath();
+        // Even a later LOWEST listener can still save this mob. Keep the link intact until die() commits.
+        ConfirmedDeathEffects.onMobDeath(event, "additive_inverse", () -> {
+            if (!links.breakLink(pair)) return;
+            LivingEntity partner = findLoadedEntity(level.getServer(), partnerId);
+            if (partner == null) links.addPendingDeath(partnerId, pending);
+            else killAsInverse(partner, pending);
+        });
         if (pair.caster() != null && event.getEntity() instanceof Enemy) {
             // Keep instant linked damage, but never grant on a canceled or reversed first death.
             ConfirmedDeathEffects.defer(event, "additive_inverse", () -> {
@@ -204,12 +211,6 @@ public final class AdditiveInverseSkill {
                 else links.setDirty();
             });
         }
-        LivingEntity partner = findLoadedEntity(level.getServer(), partnerId);
-        if (partner == null) {
-            links.addPendingDeath(partnerId, pending);
-            return;
-        }
-        killAsInverse(partner, pending);
     }
 
     @SubscribeEvent
@@ -266,11 +267,9 @@ public final class AdditiveInverseSkill {
 
     private static void killAsInverse(LivingEntity entity, InverseLinkSavedData.PendingDeath pending) {
         boolean livingEnemy = entity instanceof Enemy && entity.isAlive();
-        entity.hurt(entity.damageSources().genericKill(), Float.MAX_VALUE);
-        if (entity.isAlive()) {
-            entity.kill();
-        }
-        if (livingEnemy && ConfirmedDeathEffects.isConfirmed(entity)) {
+        // LivingEntity.kill() repeats genericKill; retrying would bypass one-shot protection.
+        boolean died = ConfirmedDeathEffects.hurtAndConfirm(entity, entity.damageSources().genericKill(), Float.MAX_VALUE);
+        if (livingEnemy && died) {
             pending.partnerKilled = true;
             if (pending.confirmedCaster != null) {
                 MathAdvancements.award(entity.getServer(), pending.confirmedCaster, "axiom/cancel");

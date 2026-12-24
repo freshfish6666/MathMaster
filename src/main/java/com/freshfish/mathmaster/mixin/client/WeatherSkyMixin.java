@@ -1,6 +1,5 @@
 package com.freshfish.mathmaster.mixin.client;
 
-import com.freshfish.mathmaster.MathMaster;
 import com.freshfish.mathmaster.client.CourtClient;
 import com.freshfish.mathmaster.client.FourCastWeather;
 import com.freshfish.mathmaster.client.SteveEclipseAtmosphere;
@@ -34,29 +33,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LevelRenderer.class)
 abstract class WeatherSkyMixin {
     @Shadow private ClientLevel level;
-    @Unique private static final ResourceLocation mathmaster$zenithSun =
-            ResourceLocation.fromNamespaceAndPath(MathMaster.MODID, "textures/environment/zenith_sun.png");
-    @Unique private static final ResourceLocation mathmaster$zenithMoon =
-            ResourceLocation.fromNamespaceAndPath(MathMaster.MODID, "textures/environment/zenith_moon_phases.png");
 
     // Render the portrait before vanilla starts its shared sky buffers and additive passes.
     @Inject(method = "renderSky", at = @At("HEAD"))
     private void mathmaster$mirror(Matrix4f frustum, Matrix4f projection, float partial, Camera camera,
                                    boolean foggy, Runnable skyFog, CallbackInfo ci) {
-        ZenithSky.prepareMirror(level, partial);
+        if (!ZenithSky.lateSky()) ZenithSky.prepareMirror(level, partial);
     }
 
     // The court mirror still samples vanilla assets. Only the sky's two discs animate.
     @ModifyExpressionValue(method = "renderSky", at = @At(value = "FIELD", opcode = Opcodes.GETSTATIC, target =
             "Lnet/minecraft/client/renderer/LevelRenderer;SUN_LOCATION:Lnet/minecraft/resources/ResourceLocation;"))
     private ResourceLocation mathmaster$sunTexture(ResourceLocation original) {
-        return mathmaster$awakenedSky() ? mathmaster$zenithSun : original;
+        return mathmaster$awakenedSky() ? ZenithSky.SUN : original;
     }
 
     @ModifyExpressionValue(method = "renderSky", at = @At(value = "FIELD", opcode = Opcodes.GETSTATIC, target =
             "Lnet/minecraft/client/renderer/LevelRenderer;MOON_LOCATION:Lnet/minecraft/resources/ResourceLocation;"))
     private ResourceLocation mathmaster$moonTexture(ResourceLocation original) {
-        return mathmaster$awakenedSky() ? mathmaster$zenithMoon : original;
+        return mathmaster$awakenedSky() ? ZenithSky.MOON : original;
     }
 
     @Unique
@@ -114,12 +109,7 @@ abstract class WeatherSkyMixin {
     @ModifyExpressionValue(method = "renderSky", at = @At(value = "INVOKE", target =
             "Lnet/minecraft/client/multiplayer/ClientLevel;getRainLevel(F)F"))
     private float mathmaster$veilSun(float rain, @Local(argsOnly = true) float partialTick) {
-        var level = Minecraft.getInstance().level;
-        float cover = Math.max(.72F * FourCastWeather.strength(level, partialTick),
-                WastelandWeatherEffects.cloudCover(level, partialTick));
-        cover = Math.max(cover, .96F * SteveEclipseAtmosphere.strength(level, partialTick));
-        cover = Math.max(cover, CourtClient.veil(partialTick));
-        return rain + (1 - rain) * cover;
+        return ZenithSky.cloudedRain(Minecraft.getInstance().level, partialTick, rain);
     }
 
     @WrapOperation(method = "renderSky", at = @At(value = "INVOKE", target =

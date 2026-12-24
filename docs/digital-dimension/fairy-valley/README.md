@@ -8,6 +8,7 @@
 - 童话面是透空的绯粉小叶簇、浅色花瓣和蜜桃暖光。背面可见开裂的膜状树冠、偶发的眼状结节、下垂的筋丝与滴血粒子，三种花草各有暗面模型。原有方块继续使用相同的碰撞与位置。客户端入口 `client/FairyValleyEffects` 插值调整世界光照和雾。
 - 绯霞书签 `mathmaster:fairy_valley_bookmark` 有 50% 概率从小花 Boss 掉落。在花谷地表右键切换所在花谷。成功后玩家和该谷各有 4 刻冷却。同谷多人同时操作时，服务端只接受第一次有效操作。其余尝试不延长冷却，也不给其他玩家加冷却。第 4 刻起可再次翻面。不同谷地彼此独立，小花强制翻面和自然恢复不受书签冷却限制。
 - 形态保存在当前维度的 `mathmaster_fairy_valley_phases`，书签的区域冷却不写入存档。服务端发送玩家附近的区域形态，`client/FairyValleyModels` 刷新受影响的可见区块模型。童话面与背面互相切换时，`client/FairyValleyTransition` 在世界画面上播放约半秒的电视雪花转场。花谷自然恢复或击败 Boss 后恢复时，雪花在 6 秒回暖结束、童话面生效的一刻播放。
+- 客户端将当前世界与已翻面区域一起发布为只读快照。区块构建线程按每株植物的坐标选取形态，重建范围限于发生变化的区域内 Y=80～127 的可见区段。切换世界、卸载或断开连接时清除旧快照。这样也能在 Sodium 提供的只读区块切片上工作，无需访问光照引擎或修改区块中的方块状态。
 - 花谷按服务端同步的区域形态循环播放专属曲。童话面使用 `mathmaster:music.fairy_valley.fairytale`，背面使用 `mathmaster:music.fairy_valley.reverse`，两首均以完整流式 OGG 接入，走原版「音乐」音量。进谷或翻面时，新音流开始后交叉淡变约 3 秒。同一形态的曲目继续播放，淡变中折返可接续尚未停止的音流。小花唤醒以区域实际翻面为换曲时机，击败后仍在背面时继续播放背面曲。离开花谷时花谷曲用约 1.2 秒淡出，数字维度内在新地形停留 8 秒后进入相应曲池。入口 `client/DigitalMusicController`。
 - 生成入口 `worldgen/FairyValleyLayout`、`worldgen/FairyValleyDensity`、`worldgen/FairyValleyTreeFeature`、`worldgen/FairyValleyPatchFeature`。形态入口 `dimension/FairyValleyPhases`、`item/FairyValleyBookmarkItem`。
 - 花谷地面生物使用原版自然刷怪，候选点附近需要有位于花谷的玩家。刷怪器随机抽到花谷的地表列时，把初始落点对齐到该列地面，再执行原版的距离、群系权重、数量上限和碰撞检查。入口 `mixin/FairyValleyNaturalHeightMixin`、`dimension/DigitalSpawnHabitats`、`dimension/FairyValleyTankSpawns`。

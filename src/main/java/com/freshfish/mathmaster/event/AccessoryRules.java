@@ -4,10 +4,14 @@ import com.freshfish.mathmaster.MathMaster;
 import com.freshfish.mathmaster.init.ModAttachments;
 import com.freshfish.mathmaster.reward.SteveRewardData;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -33,6 +37,20 @@ public final class AccessoryRules {
 
     private AccessoryRules() {}
 
+    /** Other mods can expand a slot type. Only active functional stacks supply effects. */
+    public static Optional<ItemStack> firstActive(LivingEntity entity, String identifier, Predicate<ItemStack> accepts) {
+        return CuriosApi.getCuriosInventory(entity).flatMap(inventory -> {
+            var slots = inventory.getCurios().get(identifier);
+            if (slots == null) return Optional.empty();
+            var stacks = slots.getStacks();
+            for (int i = 0; i < stacks.getSlots(); i++) {
+                var stack = stacks.getStackInSlot(i);
+                if (!stack.isEmpty() && accepts.test(stack) && inventory.isSlotActive(identifier, i)) return Optional.of(stack);
+            }
+            return Optional.empty();
+        });
+    }
+
     public static void syncPowerSlots(ServerPlayer player) {
         CuriosApi.getCuriosInventory(player).ifPresent(inventory -> syncPowerSlots(player, inventory));
     }
@@ -56,6 +74,7 @@ public final class AccessoryRules {
     private static boolean ours(ItemStack stack) {
         return !stack.isEmpty() && MathMaster.MODID.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace());
     }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void equip(CurioCanEquipEvent event) {
         if (!ours(event.getStack())) return;
@@ -72,20 +91,27 @@ public final class AccessoryRules {
             }
         });
     }
+
+    private enum Layer { ACTIVE, DISABLED, COSMETIC }
+    private static final List<Layer> KEEP_ORDER = List.of(Layer.ACTIVE, Layer.DISABLED, Layer.COSMETIC);
+
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void tick(PlayerTickEvent.Pre event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive()) return;
         CuriosApi.getCuriosInventory(player).ifPresent(h -> {
             // Old saves and fresh player clones may already have the power without the slot.
             syncPowerSlots(player, h);
-            var seen = new HashSet<Item>(); boolean returned = false;
-            // Functional slots win over cosmetic slots; deterministic order across reloads.
-            for (boolean cosmetic : new boolean[] {false, true}) for (String key : h.getCurios().keySet().stream().sorted().toList()) {
+            var seen = new HashSet<Item>();
+            boolean returned = false;
+            // Never evict an active item in favour of a disabled lower index or a cosmetic copy.
+            var keys = h.getCurios().keySet().stream().sorted().toList();
+            for (Layer layer : KEEP_ORDER) for (String key : keys) {
                 var slots = h.getCurios().get(key);
-                var stacks = cosmetic ? slots.getCosmeticStacks() : slots.getStacks();
+                var stacks = layer == Layer.COSMETIC ? slots.getCosmeticStacks() : slots.getStacks();
                 for (int i = 0; i < stacks.getSlots(); i++) {
                     ItemStack stack = stacks.getStackInSlot(i);
                     if (!ours(stack)) continue;
+                    if (layer != Layer.COSMETIC && h.isSlotActive(key, i) != (layer == Layer.ACTIVE)) continue;
                     if (!seen.add(stack.getItem())) {
                         player.getData(ModAttachments.ACCESSORY_RETURNS).add(stack);
                         stacks.setStackInSlot(i, ItemStack.EMPTY); returned = true;

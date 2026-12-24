@@ -2,10 +2,12 @@ package com.freshfish.mathmaster.menu;
 
 import com.freshfish.mathmaster.axiom.AxiomDefinition;
 import com.freshfish.mathmaster.axiom.AxiomCaseContents;
+import com.freshfish.mathmaster.axiom.GeometricPrism;
 import com.freshfish.mathmaster.init.ModMenuTypes;
 import com.freshfish.mathmaster.item.AxiomCaseItem;
 import com.freshfish.mathmaster.item.StudyNoteItem;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -61,12 +63,8 @@ public final class AxiomCaseMenu extends AbstractContainerMenu {
                 this.contents.setItem(index, snapshot.equipped().get(index));
             }
             for (ItemStack original : snapshot.overflow()) {
-                ItemStack returned = original.copy();
-                inventory.add(returned);
-                if (!returned.isEmpty()) {
-                    var dropped = inventory.player.drop(returned.copy(), false);
-                    if (dropped == null || !dropped.isAddedToLevel()) this.pendingReturns.add(returned);
-                }
+                if (inventory.player instanceof ServerPlayer player) GeometricPrism.returnNote(player, original, this.pendingReturns);
+                else this.pendingReturns.add(original);
             }
             saveContents();
             this.contents.addListener(ignored -> saveContents());
@@ -83,8 +81,7 @@ public final class AxiomCaseMenu extends AbstractContainerMenu {
                     return StudyNoteItem.getAxiomNote(stack)
                             .filter(note -> note.definition().acceptsNoteLevel(note.level()))
                             .map(note -> AxiomCaseContents.accepts(note.definition(), active)
-                                    && !(com.freshfish.mathmaster.axiom.GeometricPrism.isGeometry(note.definition())
-                                            && com.freshfish.mathmaster.axiom.GeometricPrism.isEquipped(inventory.player))
+                                    && !(GeometricPrism.isGeometry(note.definition()) && GeometricPrism.isEquipped(inventory.player))
                                     && (!active || !hasActiveCategory(note.definition().category(), slotIndex)))
                             .orElse(false);
                 }
@@ -105,8 +102,7 @@ public final class AxiomCaseMenu extends AbstractContainerMenu {
         for (int column = 0; column < 9; column++) {
             this.addSlot(playerSlot(inventory, column, 8 + column * 18, HOTBAR_Y));
         }
-        if (!clientSide && inventory.player instanceof net.minecraft.server.level.ServerPlayer player
-                && com.freshfish.mathmaster.axiom.GeometricPrism.isEquipped(player)) ejectGeometry(player);
+        if (!clientSide && inventory.player instanceof ServerPlayer player && GeometricPrism.isEquipped(player)) ejectGeometry(player);
     }
 
     private Slot playerSlot(Inventory inventory, int inventorySlot, int x, int y) {
@@ -125,13 +121,13 @@ public final class AxiomCaseMenu extends AbstractContainerMenu {
 
     public boolean isSource(ItemStack stack) { return this.sourceStack == stack; }
 
-    public void ejectGeometry(net.minecraft.server.level.ServerPlayer player) {
+    public void ejectGeometry(ServerPlayer player) {
         boolean changed = false;
         for (int index = 0; index < this.capacity; index++) {
             ItemStack note = this.contents.getItem(index);
-            if (StudyNoteItem.getAxiom(note).filter(com.freshfish.mathmaster.axiom.GeometricPrism::isGeometry).isPresent()) {
+            if (StudyNoteItem.getAxiom(note).filter(GeometricPrism::isGeometry).isPresent()) {
                 this.contents.setItem(index, ItemStack.EMPTY);
-                com.freshfish.mathmaster.axiom.GeometricPrism.returnNote(player, note, this.pendingReturns);
+                GeometricPrism.returnNote(player, note, this.pendingReturns);
                 changed = true;
             }
         }

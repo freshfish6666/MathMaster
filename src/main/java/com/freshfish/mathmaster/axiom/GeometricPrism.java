@@ -3,6 +3,7 @@ package com.freshfish.mathmaster.axiom;
 import com.freshfish.mathmaster.init.ModItems;
 import com.freshfish.mathmaster.item.AxiomCaseItem;
 import com.freshfish.mathmaster.item.StudyNoteItem;
+import com.freshfish.mathmaster.reward.PersonalRewards;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -77,14 +78,11 @@ public final class GeometricPrism {
         return AxiomDefinition.byId(ResourceLocation.parse(id))
                 .map(a -> Component.translatable(a.translationKey())).orElse(Component.empty());
     }
-    /** Return components intact. A canceled toss/spawn remains in the inactive container tail. */
+    /** A full inventory must leave the exact note in the case, including in creative mode. */
     public static void returnNote(ServerPlayer player, ItemStack original, List<ItemStack> pending) {
         ItemStack remainder = original.copy();
-        player.getInventory().add(remainder);
-        if (!remainder.isEmpty()) {
-            var dropped = player.drop(remainder.copy(), false);
-            if (dropped == null || !dropped.isAddedToLevel()) pending.add(remainder);
-        }
+        PersonalRewards.insert(player, remainder);
+        if (!remainder.isEmpty()) pending.add(remainder);
     }
     public static void ejectGeometry(ServerPlayer player, ItemStack box) {
         if (!(box.getItem() instanceof AxiomCaseItem)) return;

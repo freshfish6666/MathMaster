@@ -14,7 +14,9 @@
 
 群系按高度分为地表和地下海，地表群系按横向布局混合。地形使用原版噪声生成器与 `worldgen/density_function/digital/`，底部基岩和隔断由噪声设置的表面规则生成。入口 `mixin/DigitalOceanFluidMixin` 只为数字维度选择流体，使低于 y=−54 的海沟也填普通水，并在花谷溪床加入浅水。1.4.0 的地海只保留地形与既有水体，Y=54、55、56 每列都是基岩。[零点之井](zero-well.md)止于 Y=62 封板，下方五层岩石和三层基岩连续完整。四槽集齐后仍不贯通。地海冒险留给 1.4.1。
 
-上层 `upper_terrain` 组合原版洞厅、柱体、扁长洞和面条洞密度，再由 `mathmaster:digital_caves` 在最终密度中塑造洞网。地表群系仍声明 `digital/tunnels` 和 `digital/rift`。1.21.1 的 `NoiseBasedChunkGenerator.applyCarvers` 从区块的四分之一坐标 Y=0 取群系，数字维度在这里取到没有切割器的地下海群系。洞网不依赖这两项配置。
+上层 `upper_terrain` 通过 `cave_density` 组合原版洞厅、柱体、扁长洞和面条洞密度，再由 `mathmaster:digital_caves` 在最终密度中塑造洞网。地表群系仍声明 `digital/tunnels` 和 `digital/rift`。1.21.1 的 `NoiseBasedChunkGenerator.applyCarvers` 从区块的四分之一坐标 Y=0 取群系，数字维度在这里取到没有切割器的地下海群系。洞网不依赖这两项配置。
+
+Y≥98 时，洞穴分支的密度下限固定为 0.04。地表密度低于此值时，原版 `min` 会直接取地表密度。Y=97 仍走原有渐变公式，洞口、楼梯和廊道的覆盖判定保持优先。`mathmaster:digital_column_cache` 只适用于同一 X、Z 上数值恒定的函数。当前用于荒原基础高度、花谷权重、花谷标高和叠城权重。数据包若要让这些字段随 Y 改变，应同时移除对应的二维缓存。
 
 地形由新区块生成时写入。已有完整区块继续使用存档中的方块。没有重置、迁移或重整边界，新旧区块相接处可能有断崖。荒原色调与雾会在更新后按新群系设置和客户端规则显示。
 

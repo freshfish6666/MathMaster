@@ -50,8 +50,10 @@ public final class AlgebraCondemnedTerrain {
         for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX + 1e-7, box.minY + 1e-7, box.minZ + 1e-7),
                 BlockPos.containing(box.maxX - 1e-7, box.maxY - 1e-7, box.maxZ - 1e-7))) {
             BlockState state = boss.level().getBlockState(pos);
-            if (state.isAir() || state.getBlock() instanceof LiquidBlock || passThrough(state, boss.level(), pos)) continue;
-            if (CommonHooks.canEntityDestroy(boss.level(), pos, boss)
+            if (state.isAir() || state.hasBlockEntity() || state.getBlock() instanceof LiquidBlock
+                    || passThrough(state, boss.level(), pos)) continue;
+            if (TerrainProtection.allows(boss.level(), pos) && CommonHooks.canEntityDestroy(boss.level(), pos, boss)
+                    && boss.level().getBlockState(pos) == state
                     && boss.level().removeBlock(pos, false)) effect = pos.immutable();
         }
         // Like the dragon: no block loot, one destruction effect per contact step.

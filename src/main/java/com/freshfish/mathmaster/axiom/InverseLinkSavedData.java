@@ -41,17 +41,17 @@ public final class InverseLinkSavedData extends SavedData {
         return true;
     }
 
-    public InversePair breakLink(UUID entityId) {
-        InversePair pair = this.links.stream()
+    InversePair findLink(UUID entityId) {
+        return this.links.stream()
                 .filter(candidate -> candidate.contains(entityId))
                 .findFirst()
                 .orElse(null);
-        if (pair == null) {
-            return null;
-        }
-        this.links.remove(pair);
+    }
+
+    boolean breakLink(InversePair pair) {
+        if (!this.links.remove(pair)) return false;
         this.setDirty();
-        return pair;
+        return true;
     }
 
     public List<InversePair> links() {
@@ -121,7 +121,7 @@ public final class InverseLinkSavedData extends SavedData {
         return tag.hasUUID("caster") ? tag.getUUID("caster") : null;
     }
 
-    // The second mob may die immediately, before the first death event is final.
+    // The second mob may die immediately, before end-of-tick advancement credit.
     static final class PendingDeath {
         UUID confirmedCaster;
         boolean partnerKilled;

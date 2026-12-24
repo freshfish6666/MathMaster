@@ -23,6 +23,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class DigitalPortalMenu extends AbstractContainerMenu {
     public static final int ENTER = 0;
     private static final int WAIT_TICKS = 200;
+    // ChunkMap.prepareTickingChunk needs the centre and its eight FULL neighbours before sending it.
+    private static final int ARRIVAL_RADIUS = 1;
     private static final TicketType<Integer> ARRIVAL_TICKET = TicketType.create(
             MathMaster.MODID + ":digital_arrival", Integer::compareTo, WAIT_TICKS + 20);
     private final ContainerLevelAccess gate;
@@ -51,8 +53,7 @@ public final class DigitalPortalMenu extends AbstractContainerMenu {
     public void preload(ServerPlayer player) {
         destination = player.server.getLevel(DigitalDimension.LEVEL);
         if (destination != null) {
-            // Request FULL without forcing ticks. Other menus can keep the same chunk independently.
-            destination.getChunkSource().addRegionTicket(ARRIVAL_TICKET, DigitalDimension.ARRIVAL_CHUNK, 0, player.getId());
+            destination.getChunkSource().addRegionTicket(ARRIVAL_TICKET, DigitalDimension.ARRIVAL_CHUNK, ARRIVAL_RADIUS, player.getId());
         }
     }
 
@@ -61,7 +62,7 @@ public final class DigitalPortalMenu extends AbstractContainerMenu {
                 || server.containerMenu != this || !stillValid(server)) return false;
         preload(server); // The original ticket may have expired while the player read the prompt.
         deadline = server.level().getGameTime() + WAIT_TICKS;
-        tryEnter(server);
+        tryEnter(server, true);
         return true;
     }
 
@@ -72,21 +73,23 @@ public final class DigitalPortalMenu extends AbstractContainerMenu {
                 if (player.hasDisconnected() || !player.connection.isAcceptingMessages() || !menu.stillValid(player)) {
                     player.closeContainer();
                 } else {
-                    menu.tryEnter(player);
+                    menu.tryEnter(player, false);
                 }
             }
         }
     }
 
-    private void tryEnter(ServerPlayer player) {
+    private void tryEnter(ServerPlayer player, boolean onClick) {
         if (destination == null || player.level().getGameTime() >= deadline) {
             player.closeContainer();
             player.displayClientMessage(Component.translatable("message.mathmaster.digital_portal.unavailable"), true);
             return;
         }
-        // Even getChunkFuture can block the server thread. Poll once per tick and leave Cancel available.
+        // Preserve immediate entry into an already loaded chunk. On a cold start keep Cancel
+        // available until the centre can be sent, without synchronously waiting on a future.
         var pos = DigitalDimension.ARRIVAL_CHUNK;
-        var chunk = destination.getChunkSource().getChunkNow(pos.x, pos.z);
+        var source = destination.getChunkSource();
+        var chunk = onClick ? source.getChunkNow(pos.x, pos.z) : source.chunkMap.getChunkToSend(pos.toLong());
         if (chunk == null) return;
         var level = destination;
         player.closeContainer();
@@ -95,7 +98,7 @@ public final class DigitalPortalMenu extends AbstractContainerMenu {
 
     @Override public void removed(Player player) {
         if (destination != null) {
-            destination.getChunkSource().removeRegionTicket(ARRIVAL_TICKET, DigitalDimension.ARRIVAL_CHUNK, 0, player.getId());
+            destination.getChunkSource().removeRegionTicket(ARRIVAL_TICKET, DigitalDimension.ARRIVAL_CHUNK, ARRIVAL_RADIUS, player.getId());
             destination = null;
         }
         super.removed(player);

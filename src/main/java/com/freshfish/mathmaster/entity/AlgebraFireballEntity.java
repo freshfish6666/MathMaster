@@ -214,18 +214,18 @@ public final class AlgebraFireballEntity extends Projectile {
     }
 
     private void igniteBlocks(ServerLevel level, AABB bounds) {
-        if (!EventHooks.canEntityGrief(level, getOwner())) return;
+        if (getOwner() == null || !EventHooks.canEntityGrief(level, getOwner())) return;
         for (BlockPos cursor : BlockPos.betweenClosed(BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ),
                 BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ))) {
             BlockPos pos = cursor.immutable();
             if (!bounds.contains(Vec3.atCenterOf(pos)) || !level.isInWorldBounds(pos)
                     || !level.getWorldBorder().isWithinBounds(pos)
                     || !level.hasChunksAt(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))
-                    || !level.isEmptyBlock(pos)) continue;
+                    || !level.isEmptyBlock(pos) || !TerrainProtection.allows(level, pos, true)) continue;
             var fire = BaseFireBlock.getState(level, pos);
             // Use native fire survival and check placement protection before changing the block.
             if (fire.canSurvive(level, pos) && !EventHooks.onBlockPlace(this,
-                    BlockSnapshot.create(level.dimension(), level, pos), Direction.UP))
+                    BlockSnapshot.create(level.dimension(), level, pos), Direction.UP) && level.isEmptyBlock(pos))
                 level.setBlockAndUpdate(pos, fire);
         }
     }

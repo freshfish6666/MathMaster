@@ -107,7 +107,10 @@ public final class CourtClient {
         level = mc.level;
         var old = state;
         state = next;
-        if (!same) stopShow();
+        if (!same) {
+            stopShow();
+            CourtRenderer.releaseBuffers();
+        }
         if (next.court().isEmpty()) return;
         if (!same || next.station() != old.station() || next.solved() != old.solved()) {
             searchStart = level.getGameTime();
@@ -157,8 +160,11 @@ public final class CourtClient {
 
     @SubscribeEvent
     public static void render(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES || level == null
-                || level != Minecraft.getInstance().level || state.court().isEmpty()) return;
+        var stage = event.getStage();
+        boolean late = stage == RenderLevelStageEvent.Stage.AFTER_LEVEL;
+        if ((!late && stage != RenderLevelStageEvent.Stage.AFTER_ENTITIES) || level == null
+                || level != Minecraft.getInstance().level || state.court().isEmpty()
+                || late != ShaderCompat.active() || ShaderCompat.shadowPass()) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         double time = level.getGameTime() + (double) partial;
         CourtRenderer.draw(event, level, state, time, time - searchStart,
@@ -170,6 +176,7 @@ public final class CourtClient {
 
     private static void clear() {
         stopShow();
+        CourtRenderer.releaseBuffers();
         lastScore = null;
         state = CourtStatePayload.outside(false);
         level = null;

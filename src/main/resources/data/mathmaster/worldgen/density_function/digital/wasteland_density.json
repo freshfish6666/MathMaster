@@ -6,7 +6,7 @@
     "argument1": {
       "type": "minecraft:add",
       "argument1": {
-        "type": "minecraft:cache_2d",
+        "type": "mathmaster:digital_column_cache",
         "argument": {
           "type": "minecraft:add",
           "argument1": 100,

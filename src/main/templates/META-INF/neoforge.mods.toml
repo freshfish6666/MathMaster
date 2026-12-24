@@ -33,6 +33,10 @@ MathMaster - 数学大师：以数学问答、公理技能、智识成长与数�
 [[mixins]]
     config="mathmaster.mixins.json"
 
+[[mixins]]
+    config="mathmaster.bettercombat.mixins.json"
+    requiredMods=["bettercombat"]
+
 [[dependencies.${mod_id}]]
     modId="minecraft"
     type="required"

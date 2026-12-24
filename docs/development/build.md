@@ -6,7 +6,9 @@
 
 在仓库根目录运行 Gradle Wrapper。Windows 使用 `.\gradlew.bat build`，Linux 和 macOS 使用 `sh ./gradlew build`。首次构建需要联网。构建产物在 `build/libs/`，普通构建不会启动游戏。
 
-Gradle 可以从公开仓库获取 Curios、JEI、Jade、MCphone 和 Touhou Little Maid 的编译依赖。编译所需的依赖不会随 JAR 分发。实际游玩时两端需要安装 Curios，其他模组可按需安装。见[联动说明](../integrations.md)。
+Gradle 可以从公开仓库获取 Curios、JEI、Jade、Better Combat、FTB Chunks、FTB Library、MCphone 和 Touhou Little Maid 的编译依赖。编译所需的依赖不会随 JAR 分发。实际游玩时两端需要安装 Curios，其他模组可按需安装。见[联动说明](../integrations.md)。
+
+FTB 领地检查只在安装 FTB Chunks 时启用。离线构建可用 `-Pftb_chunks_compile_jar=路径` 和 `-Pftb_library_compile_jar=路径` 分别指定两个编译用 JAR。实际启用时需同时装好 FTB Chunks 对应版本的运行依赖。
 
 普通构建直接使用 `src/main/resources/` 的模型、建筑、声音、贴图和数据包。可编辑的[数字维度物品像素稿](../../dev-assets/digital-items/sprites16.txt)与[素纹护甲像素稿](../../dev-assets/prime-armor/silver.txt)用字符表示像素，点号表示透明，字母对应文件中的十六进制色值。
 

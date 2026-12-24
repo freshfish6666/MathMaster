@@ -10,6 +10,7 @@ import com.freshfish.mathmaster.pollution.DigitalPollutionData;
 import com.freshfish.mathmaster.pollution.PurifyingDrinks;
 import com.freshfish.mathmaster.quiz.QuizProgressData;
 import com.freshfish.mathmaster.reward.HighestTierRewardData;
+import com.freshfish.mathmaster.reward.PersonalRewards;
 import com.freshfish.mathmaster.reward.QuizPurification;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
@@ -145,4 +146,7 @@ public class ModAttachments {
     public static final Supplier<AttachmentType<UUID>> ARC_MARK_SOURCE =
             ATTACHMENT_TYPES.register("arc_mark_source", () -> AttachmentType.builder(() -> new UUID(0, 0))
                     .serialize(UUIDUtil.CODEC).build());
+    public static final Supplier<AttachmentType<List<PersonalRewards.Pending>>> PENDING_QUIZ_REWARDS =
+            ATTACHMENT_TYPES.register("pending_quiz_rewards", () -> AttachmentType.<List<PersonalRewards.Pending>>builder(() -> List.of())
+                    .serialize(PersonalRewards.Pending.CODEC.listOf()).copyOnDeath().build());
 }

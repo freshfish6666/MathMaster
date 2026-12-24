@@ -36,6 +36,7 @@
 | four_power | boolean，缺省为 false，首次吸收光团时由 `entity/FourPowerOrb.java` 写入 | copyOnDeath，资格保存在服务端 |
 | steve_reward | `reward/SteveRewardData.java` 的 `absorbed` 记录本人是否吸收过 Steve 光球，缺省为 false。`pending` 和 `deliver_at` 仅控制罗素集合待发份数和发放时刻 | copyOnDeath，资格保存在服务端 |
 | quiz_progress | `quiz/QuizProgressData.java` | copyOnDeath，仅本人同步 |
+| pending_quiz_rewards | `reward/PersonalRewards.java` 保存[背包装不下或死亡当刻待补发的个人物品](../systems/quiz-banks.md#多人结算)，不含主动领取的学习笔记。列表每项的 `item` 为带组件的单件物品，`count` 为正整数总数。同物品同组件合并，旧档缺省为空，发完移除 | copyOnDeath，不同步 |
 | insight_results | `intellect/InsightResultData.java` | copyOnDeath，不同步 |
 | digital_pollution | `pollution/DigitalPollutionData.java`，可选 `digital_sleep_day` 记录最近一次数字维度睡眠结算日，`digital_sleep_ticks` 记录 3600 刻周期内的进度。旧档默认未结算、进度 0 | copyOnDeath，不同步 |
 | purifying_drinks | `pollution/PurifyingDrinks.java` 保存奶蜜和果茶冷却结束刻 `shared_ready_at`、`tea_ready_at` 及下一次净化刻 `next_pulse_at`。缺失默认无冷却，无持续效果 | copyOnDeath，死亡重生清除后续净化。登录和重生通过原版物品冷却恢复果茶显示 |
@@ -55,7 +56,7 @@ Curios 的 `trinkets` 栏有两个独立的永久修饰符，各加 1 格。`fou
 
 ## 公理匣与集合组件
 
-公理匣使用原版 `minecraft:container` 保存全部笔记组件，CUSTOM_DATA保留 `mathmaster_selected_axiom`，只追加 `mathmaster_axiom_case_layout=1`。未标记的旧匣按类型迁移，超额、冲突或未定义笔记原组件返还；满包掉落被取消时保存在CONTAINER尾部，下次取回且不提供技能。有效装备读取统一通过 `axiom/AxiomCaseContents.java`，不能让尾部物品生效。入口 `item/AxiomCaseItem.java`、`menu/AxiomCaseMenu.java`；详见 [匣子](../systems/axiom-case.md)。
+公理匣使用原版 `minecraft:container` 保存全部笔记组件，CUSTOM_DATA 保留 `mathmaster_selected_axiom`，只追加 `mathmaster_axiom_case_layout=1`。未标记的旧匣按类型迁移。超额、冲突、未定义或被棱镜替换的笔记按原组件返还，满包时保留在原匣的 CONTAINER 尾部，重新开匣时再尝试返还。有效装备读取统一通过 `axiom/AxiomCaseContents.java`，尾部物品不提供技能。入口为 `item/AxiomCaseItem.java` 和 `menu/AxiomCaseMenu.java`，详见[匣子](../systems/axiom-case.md)。
 
 几何集合沿用 `mathmaster:set`，只追加CUSTOM_DATA字符串 `mathmaster_set_type:"geometry"`。原普通集合与未知类型不转换，不新增注册物品或创造变体。普通名称、纹理和未知组件保持。奖励发放失败回滚物品及全部组件，不推进保底。入口 `item/SetItem.java`。
 

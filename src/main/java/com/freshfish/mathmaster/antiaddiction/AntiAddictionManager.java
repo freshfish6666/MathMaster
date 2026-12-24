@@ -1,6 +1,7 @@
 package com.freshfish.mathmaster.antiaddiction;
 
 import com.freshfish.mathmaster.MathMaster;
+import com.freshfish.mathmaster.reward.PersonalRewards;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -83,8 +84,6 @@ public final class AntiAddictionManager {
 
     private static void giveSnack(ServerPlayer player) {
         ItemStack stack = new ItemStack(SNACKS.get(ThreadLocalRandom.current().nextInt(SNACKS.size())));
-        if (!player.getInventory().add(stack)) {
-            player.spawnAtLocation(stack);
-        }
+        PersonalRewards.giveQuizItem(player, stack);
     }
 }

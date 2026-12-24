@@ -1,5 +1,6 @@
 package com.freshfish.mathmaster.mixin;
 
+import com.freshfish.mathmaster.event.BetterCombatSwing;
 import com.freshfish.mathmaster.event.HarmonicSwordAttack;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -14,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class HarmonicSwordAttackMixin {
     @WrapMethod(method = "attack")
     private void mathmaster$sampleBeforeAttack(Entity target, Operation<Void> original) {
-        HarmonicSwordAttack.withAttack((Player) (Object) this, target, () -> original.call(target));
+        BetterCombatSwing.withTarget((Player) (Object) this, target, () -> original.call(target));
     }
 
     @Inject(method = "attack", at = @At(value = "INVOKE",

@@ -47,6 +47,15 @@ public final class ConfirmedDeathEffects {
     }
 
     public static void defer(LivingDeathEvent event, String effect, Runnable action) {
+        queue(event, effect, action, false);
+    }
+
+    /** For effects that must finish before hurt() returns, but only after all death listeners have run. */
+    public static void onMobDeath(LivingDeathEvent event, String effect, Runnable action) {
+        queue(event, effect, action, true);
+    }
+
+    private static void queue(LivingDeathEvent event, String effect, Runnable action, boolean immediate) {
         if (!(event.getEntity().level() instanceof ServerLevel level) || isConfirmed(event.getEntity())) return;
         var deaths = PENDING.computeIfAbsent(level, ignored -> new LinkedHashMap<>());
         var pending = deaths.get(event.getEntity());
@@ -54,7 +63,14 @@ public final class ConfirmedDeathEffects {
             pending = new Pending(event);
             deaths.put(event.getEntity(), pending);
         }
-        pending.effects.putIfAbsent(effect, action);
+        (immediate ? pending.immediate : pending.effects).putIfAbsent(effect, action);
+    }
+
+    public static void finishMobDeath(LivingEntity victim) {
+        if (!(victim.level() instanceof ServerLevel level)) return;
+        var deaths = PENDING.get(level);
+        var pending = deaths == null ? null : deaths.get(victim);
+        if (pending != null && !pending.event.isCanceled() && isConfirmed(victim)) pending.runImmediate();
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -65,6 +81,8 @@ public final class ConfirmedDeathEffects {
         if (deaths == null) return;
         deaths.forEach((victim, pending) -> {
             if (pending.event.isCanceled() || !isConfirmed(victim)) return;
+            // Some modded mobs have a custom death path that never reaches LivingEntity.die.
+            pending.runImmediate();
             pending.effects.values().forEach(Runnable::run);
         });
     }
@@ -79,8 +97,16 @@ public final class ConfirmedDeathEffects {
 
     private static final class Pending {
         private final LivingDeathEvent event;
+        private final Map<String, Runnable> immediate = new LinkedHashMap<>();
         private final Map<String, Runnable> effects = new LinkedHashMap<>();
         private Pending(LivingDeathEvent event) { this.event = event; }
+
+        private void runImmediate() {
+            if (immediate.isEmpty()) return;
+            var actions = immediate.values().toArray(Runnable[]::new);
+            immediate.clear(); // A linked death may synchronously re-enter die().
+            for (var action : actions) action.run();
+        }
     }
 
     private static final class DeathAttempt {

@@ -40,12 +40,14 @@ public final class AxiomPassiveHandler {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onEquipCase(CurioChangeEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || event.getSlotIndex() != 0
-                || !EquippedAxiomCase.SLOT_ID.equals(event.getIdentifier())
-                || !(event.getTo().getItem() instanceof AxiomCaseItem)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || !EquippedAxiomCase.SLOT_ID.equals(event.getIdentifier())) return;
+        // Removing a lower-index case can activate another one without a second change event.
+        ItemStack equipped = EquippedAxiomCase.find(player).orElse(ItemStack.EMPTY);
+        if (equipped.isEmpty()) return;
         MathAdvancements.award(player, "axiom/library");
         var categories = EnumSet.noneOf(AxiomDefinition.AxiomCategory.class);
-        for (var axiom : AxiomCaseItem.getAxioms(event.getTo())) {
+        for (var axiom : AxiomCaseItem.getAxioms(equipped)) {
             if (GeometricPrism.isGeometry(axiom) && GeometricPrism.isEquipped(player)) continue;
             categories.add(axiom.category());
         }
